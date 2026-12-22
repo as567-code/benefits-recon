@@ -10,7 +10,7 @@ import type {
   Benefit, CheckResult, Cleared, Decision, Direction, Duration, Evidence, FileInput, FileKind, Finding, FindingType, MatchInfo,
   MatchQuestion, Owner, PlanSettings, Settings, Tier,
 } from './types.ts';
-import { TIER_LABEL, addMonths, ageOn, cents, firstDay, lastDay, monthOf, monthsBetween, prettyDate, prettyMonth, usd } from './values.ts';
+import { TIER_LABEL, addMonths, ageOn, cents, firstDay, lastDay, monthOf, monthsBetween, parseDate, parseMonth, prettyDate, prettyMonth, usd } from './values.ts';
 
 interface Draft {
   type: FindingType;
@@ -43,6 +43,8 @@ const sum = (n: number[]) => cents(n.reduce((a, b) => a + b, 0));
 export function runCheck(files: Record<FileKind, FileInput>, given: Settings, decisions: Decision[] = []): CheckResult {
   const s: Settings = structuredClone(given);
   const month = s.invoiceMonth;
+  if (parseMonth(month) !== month) throw new Error(`Invoice month must look like 2026-10, not "${month}".`);
+  if (parseDate(s.planYearStart) !== s.planYearStart) throw new Error(`Plan year start must look like 2026-01-01, not "${s.planYearStart}".`);
   const near = (a: number, b: number, tol = s.tolerance) => Math.abs(a - b) <= tol + 1e-9;
 
   const hr = readHr(files.hr, s);
@@ -231,7 +233,7 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
         });
       } else if (found && share === 0 && found.w.start > lastDay(month)) {
         cleared.push({ kind: 'future-start', person: person.display, what: `Enrolled in ${L.toLowerCase()} but not on the invoice`, why: `Cover starts ${prettyDate(found.w.start)}, after this invoice.`, evidence: refs('hr', [found.e.row]) });
-      } else if (found && share === 0 && isCovered(found.w, month)) {
+      } else if (found && share === 0 && !found.w.endUnknown && isCovered(found.w, month)) {
         cleared.push({ kind: 'part-month', person: person.display, what: `Covered for part of ${prettyMonth(month)} but not billed for ${L.toLowerCase()}`, why: `Cover ${found.w.start > firstDay(month) ? `starts ${prettyDate(found.w.start)}` : `ended ${prettyDate(found.w.end!)}`}. This insurer bills a month only if cover runs through the 15th.`, evidence: refs('hr', [found.e.row]) });
       }
     } else {
@@ -242,7 +244,7 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
         const ended = found?.w.end ?? null;
         const early = found && found.w.start > lastDay(month);
         const endMonth = ended ? monthOf(ended) : null;
-        const open = endMonth ? monthRange(addMonths(endMonth, share === 0 && isCovered(found!.w, month) ? 0 : 1), month).filter((m) => !credited.includes(m)) : [month];
+        const open = endMonth ? monthRange(addMonths(endMonth, isCovered(found!.w, month) ? 0 : 1), month).filter((m) => !credited.includes(m)) : [month];
         const paid = open.filter((m) => m <= month);
         const cap = Math.min(paid.length, s.retroCreditMonths + 1);
         drafts.push({
@@ -388,7 +390,7 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
       const M = prettyMonth(m);
       if (share === 0) {
         if (net > 0) {
-          const when = !found ? 'HR shows no enrollment' : found.w.start > lastDay(m) ? `cover started ${prettyDate(found.w.start)}` : `cover ended ${prettyDate(found.w.end!)}`;
+          const when = !found ? 'HR shows no enrollment' : found.w.endUnknown ? 'HR shows they have left' : found.w.start > lastDay(m) ? `cover started ${prettyDate(found.w.start)}` : `cover ended ${prettyDate(found.w.end!)}`;
           flag(net, 'overbilled', `The invoice adds ${usd(net)} for ${M}, but ${when}.`, `${L}: ${usd(net)} added for ${M}. Our records show ${when}. Please reverse this charge.`);
           continue;
         }
@@ -415,7 +417,8 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
         const p = price(plan, found!.e, person, m, s, { tier: t });
         return t !== found!.e.tier && typeof p !== 'string' && near(net, target - p.total * share);
       });
-      if (other && monthOf(found!.w.start) <= m) {
+      // Only a recent change can explain it: a full credit can happen to equal the gap between two tiers.
+      if (other && monthOf(found!.w.start) <= m && monthsBetween(monthOf(found!.w.start), month) <= s.retroCreditMonths + 1) {
         say('retro-tier', `Adjustment of ${usd(net)} for ${M}`, `The tier changed from ${TIER_LABEL[other]} to ${tierName(found!.e.tier)} on ${prettyDate(found!.w.start)}. This is the difference for ${M}.`);
         continue;
       }
@@ -785,6 +788,6 @@ function mostCommon(values: number[]): { value: number; count: number } | null {
 
 function monthRange(from: string, to: string): string[] {
   const out: string[] = [];
-  for (let m = from; m <= to; m = addMonths(m, 1)) out.push(m);
+  for (let m = from; m <= to && out.length < 240; m = addMonths(m, 1)) out.push(m);
   return out;
 }

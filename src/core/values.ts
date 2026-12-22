@@ -90,14 +90,15 @@ export function parseMonth(raw: string | undefined, dayFirst = false): string | 
   if (!raw) return null;
   const s = raw.trim();
   let m = s.match(/^(\d{4})[-/](\d{1,2})$/);
-  if (m) return `${m[1]}-${pad(+m[2])}`;
+  if (m) return real(+m[1], +m[2]);
   m = s.match(/^(\d{1,2})[-/](\d{4})$/);
-  if (m) return `${m[2]}-${pad(+m[1])}`;
+  if (m) return real(+m[2], +m[1]);
   m = s.match(/^([A-Za-z]{3,9})\.?[- ']+(\d{2}|\d{4})$/);
-  if (m && monthNumber(m[1])) return `${fullYear(+m[2])}-${pad(monthNumber(m[1]))}`;
-  const d = parseDate(s, dayFirst);
-  return d ? d.slice(0, 7) : null;
+  if (m) return real(fullYear(+m[2]), monthNumber(m[1]));
+  return parseDate(s, dayFirst)?.slice(0, 7) ?? null;
 }
+
+const real = (y: number, m: number) => iso(y, m, 1)?.slice(0, 7) ?? null;
 
 export const monthOf = (d: string) => d.slice(0, 7);
 export const firstDay = (month: string) => `${month}-01`;

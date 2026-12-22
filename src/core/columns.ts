@@ -65,11 +65,13 @@ export const FIELDS: Record<FileKind, Field[]> = {
 export const normHeader = (h: string) =>
   h.toLowerCase().replace(/#/g, ' no ').replace(/[^a-z0-9]+/g, ' ').replace(/\bnumber\b|\bnum\b/g, 'no').trim();
 
-const FORBIDDEN = /\b(ssn|social security|tax id|sin|bank|routing|account no|salary|pay rate)\b/;
+const FORBIDDEN = /\b(ssn|ss no|sss?n?4|soc(ial)? sec(urity)?|social insurance|tax ?id|tin|itin|sin|bank|routing|iban|acct|account( no)?|salary|wages?|pay ?rate|hourly rate|annual pay|gross pay|net pay)\b/;
+const SSN_VALUE = /^\d{3}-\d{2}-\d{4}$/;
 
-/** Social Security and bank columns are never needed here, so they are blanked before anything else sees them. */
+/** Social Security, bank and salary columns are never needed here, so they are removed before anything else sees them. */
 export function dropSensitive(t: Table): { table: Table; dropped: string[] } {
-  const bad = t.headers.map((h) => FORBIDDEN.test(normHeader(h)));
+  const spaced = (h: string) => normHeader(h.replace(/([a-z])([A-Z])/g, '$1 $2').replace(/\bS\.?S\.?N\b\.?/i, 'SSN'));
+  const bad = t.headers.map((h, i) => FORBIDDEN.test(spaced(h)) || t.rows.some((r) => SSN_VALUE.test(r[i] ?? '')));
   if (!bad.some(Boolean)) return { table: t, dropped: [] };
   const keep = <T>(r: T[]) => r.filter((_, i) => !bad[i]);
   return {
@@ -142,7 +144,7 @@ export function missingFields(mapping: Mapping, kind: FileKind): string[] {
 }
 
 /** Invoices often open with a title block. The header is the early row with the most recognisable column names. */
-export function readTable(text: string, kind: FileKind): Table {
+function readTable(text: string, kind: FileKind): Table {
   const raw = parseCsv(text).filter((r) => r.cells.some((c) => c !== ''));
   if (!raw.length) return { headers: [], rows: [], lines: [] };
   let best = 0;

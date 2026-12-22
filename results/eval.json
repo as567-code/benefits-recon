@@ -1,0 +1,906 @@
+{
+  "data": "synthetic: fictional companies from sim/generate.ts, no real people or employers",
+  "seeds": "5001-5120",
+  "heldOut": true,
+  "companyMonths": 120,
+  "employees": 8444,
+  "smallest": 16,
+  "largest": 192,
+  "invoiceLines": 20645,
+  "payrollLines": 36277,
+  "check": {
+    "planted": 856,
+    "found": 844,
+    "falseAlarms": 14,
+    "precision": 0.984,
+    "recall": 0.986,
+    "falseAlarmsPerCompany": 0.12,
+    "companiesWithNoFalseAlarm": 109,
+    "dollarsPlanted": 405670,
+    "dollarsFound": 400934.03,
+    "dollarsInFalseAlarms": 12407.18,
+    "amountRight": 0.998,
+    "byType": {
+      "left_still_billed": {
+        "planted": 98,
+        "found": 97,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 0.99
+      },
+      "billed_not_enrolled": {
+        "planted": 74,
+        "found": 73,
+        "falseAlarms": 2,
+        "precision": 0.973,
+        "recall": 0.986
+      },
+      "missing_from_invoice": {
+        "planted": 85,
+        "found": 85,
+        "falseAlarms": 4,
+        "precision": 0.955,
+        "recall": 1
+      },
+      "wrong_tier": {
+        "planted": 104,
+        "found": 103,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 0.99
+      },
+      "rate_error": {
+        "planted": 90,
+        "found": 88,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 0.978
+      },
+      "deduction_missing": {
+        "planted": 81,
+        "found": 80,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 0.988
+      },
+      "deduction_wrong": {
+        "planted": 101,
+        "found": 101,
+        "falseAlarms": 8,
+        "precision": 0.927,
+        "recall": 1
+      },
+      "retro_error": {
+        "planted": 79,
+        "found": 77,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 0.975
+      },
+      "duplicate_line": {
+        "planted": 73,
+        "found": 69,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 0.945
+      },
+      "dependent_over_age": {
+        "planted": 71,
+        "found": 71,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 1
+      }
+    },
+    "ownerRight": 0.999
+  },
+  "checkAfterAnswers": {
+    "planted": 856,
+    "found": 856,
+    "falseAlarms": 11,
+    "precision": 0.987,
+    "recall": 1,
+    "falseAlarmsPerCompany": 0.09,
+    "companiesWithNoFalseAlarm": 112,
+    "dollarsPlanted": 405670,
+    "dollarsFound": 405670,
+    "dollarsInFalseAlarms": 9581.51,
+    "amountRight": 0.999,
+    "byType": {
+      "left_still_billed": {
+        "planted": 98,
+        "found": 98,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "billed_not_enrolled": {
+        "planted": 74,
+        "found": 74,
+        "falseAlarms": 2,
+        "precision": 0.974,
+        "recall": 1
+      },
+      "missing_from_invoice": {
+        "planted": 85,
+        "found": 85,
+        "falseAlarms": 2,
+        "precision": 0.977,
+        "recall": 1
+      },
+      "wrong_tier": {
+        "planted": 104,
+        "found": 104,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "rate_error": {
+        "planted": 90,
+        "found": 90,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "deduction_missing": {
+        "planted": 81,
+        "found": 81,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "deduction_wrong": {
+        "planted": 101,
+        "found": 101,
+        "falseAlarms": 7,
+        "precision": 0.935,
+        "recall": 1
+      },
+      "retro_error": {
+        "planted": 79,
+        "found": 79,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "duplicate_line": {
+        "planted": 73,
+        "found": 73,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 1
+      },
+      "dependent_over_age": {
+        "planted": 71,
+        "found": 71,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 1
+      }
+    }
+  },
+  "spreadsheet": {
+    "planted": 856,
+    "found": 586,
+    "falseAlarms": 9015,
+    "precision": 0.061,
+    "recall": 0.685,
+    "falseAlarmsPerCompany": 75.13,
+    "companiesWithNoFalseAlarm": 0,
+    "dollarsPlanted": 405670,
+    "dollarsFound": 257160.54,
+    "dollarsInFalseAlarms": 7700852.55,
+    "amountRight": 0.925,
+    "byType": {
+      "left_still_billed": {
+        "planted": 98,
+        "found": 65,
+        "falseAlarms": 175,
+        "precision": 0.271,
+        "recall": 0.663
+      },
+      "billed_not_enrolled": {
+        "planted": 74,
+        "found": 58,
+        "falseAlarms": 3312,
+        "precision": 0.017,
+        "recall": 0.784
+      },
+      "missing_from_invoice": {
+        "planted": 85,
+        "found": 85,
+        "falseAlarms": 3367,
+        "precision": 0.025,
+        "recall": 1
+      },
+      "wrong_tier": {
+        "planted": 104,
+        "found": 60,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 0.577
+      },
+      "rate_error": {
+        "planted": 90,
+        "found": 50,
+        "falseAlarms": 343,
+        "precision": 0.127,
+        "recall": 0.556
+      },
+      "deduction_missing": {
+        "planted": 81,
+        "found": 81,
+        "falseAlarms": 1463,
+        "precision": 0.052,
+        "recall": 1
+      },
+      "deduction_wrong": {
+        "planted": 101,
+        "found": 90,
+        "falseAlarms": 70,
+        "precision": 0.563,
+        "recall": 0.891
+      },
+      "retro_error": {
+        "planted": 79,
+        "found": 0,
+        "falseAlarms": 0,
+        "precision": null,
+        "recall": 0
+      },
+      "duplicate_line": {
+        "planted": 73,
+        "found": 26,
+        "falseAlarms": 160,
+        "precision": 0.14,
+        "recall": 0.356
+      },
+      "dependent_over_age": {
+        "planted": 71,
+        "found": 71,
+        "falseAlarms": 125,
+        "precision": 0.362,
+        "recall": 1
+      }
+    }
+  },
+  "spreadsheetWithIds": {
+    "planted": 856,
+    "found": 674,
+    "falseAlarms": 4617,
+    "precision": 0.127,
+    "recall": 0.787,
+    "falseAlarmsPerCompany": 38.48,
+    "companiesWithNoFalseAlarm": 0,
+    "dollarsPlanted": 405670,
+    "dollarsFound": 298275.13,
+    "dollarsInFalseAlarms": 3659686.61,
+    "amountRight": 0.96,
+    "byType": {
+      "left_still_billed": {
+        "planted": 98,
+        "found": 87,
+        "falseAlarms": 250,
+        "precision": 0.258,
+        "recall": 0.888
+      },
+      "billed_not_enrolled": {
+        "planted": 74,
+        "found": 50,
+        "falseAlarms": 1345,
+        "precision": 0.036,
+        "recall": 0.676
+      },
+      "missing_from_invoice": {
+        "planted": 85,
+        "found": 85,
+        "falseAlarms": 1502,
+        "precision": 0.054,
+        "recall": 1
+      },
+      "wrong_tier": {
+        "planted": 104,
+        "found": 83,
+        "falseAlarms": 0,
+        "precision": 1,
+        "recall": 0.798
+      },
+      "rate_error": {
+        "planted": 90,
+        "found": 66,
+        "falseAlarms": 546,
+        "precision": 0.108,
+        "recall": 0.733
+      },
+      "deduction_missing": {
+        "planted": 81,
+        "found": 81,
+        "falseAlarms": 545,
+        "precision": 0.129,
+        "recall": 1
+      },
+      "deduction_wrong": {
+        "planted": 101,
+        "found": 100,
+        "falseAlarms": 81,
+        "precision": 0.552,
+        "recall": 0.99
+      },
+      "retro_error": {
+        "planted": 79,
+        "found": 0,
+        "falseAlarms": 0,
+        "precision": null,
+        "recall": 0
+      },
+      "duplicate_line": {
+        "planted": 73,
+        "found": 51,
+        "falseAlarms": 223,
+        "precision": 0.186,
+        "recall": 0.699
+      },
+      "dependent_over_age": {
+        "planted": 71,
+        "found": 71,
+        "falseAlarms": 125,
+        "precision": 0.362,
+        "recall": 1
+      }
+    }
+  },
+  "matching": {
+    "linksMadeAutomatically": 16006,
+    "wrongLinks": 0,
+    "linkedWithoutAnId": 4865,
+    "sentToAPerson": 184,
+    "sentPerCompany": 1.53,
+    "sentThatWereTheSamePerson": 182,
+    "errorsWaitingOnAnAnswer": 12
+  },
+  "lookAlikes": {
+    "total": 1710,
+    "flagged": 9,
+    "flaggedBySpreadsheet": 1169,
+    "byKind": {
+      "left this month, cover runs on": {
+        "count": 122,
+        "flagged": 0,
+        "flaggedBySpreadsheet": 70
+      },
+      "left, chose COBRA": {
+        "count": 83,
+        "flagged": 0,
+        "flaggedBySpreadsheet": 50
+      },
+      "on leave, no paycheck": {
+        "count": 72,
+        "flagged": 0,
+        "flaggedBySpreadsheet": 72
+      },
+      "birthday since renewal": {
+        "count": 586,
+        "flagged": 0,
+        "flaggedBySpreadsheet": 233
+      },
+      "new hire, cover starts later": {
+        "count": 209,
+        "flagged": 0,
+        "flaggedBySpreadsheet": 209
+      },
+      "added late, two months billed": {
+        "count": 98,
+        "flagged": 0,
+        "flaggedBySpreadsheet": 98
+      },
+      "disabled dependent over the limit": {
+        "count": 73,
+        "flagged": 0,
+        "flaggedBySpreadsheet": 73
+      },
+      "dependent reaches the limit this month": {
+        "count": 52,
+        "flagged": 0,
+        "flaggedBySpreadsheet": 52
+      },
+      "catch-up deduction, noted": {
+        "count": 49,
+        "flagged": 0,
+        "flaggedBySpreadsheet": 49
+      },
+      "late termination, credited in full": {
+        "count": 80,
+        "flagged": 0,
+        "flaggedBySpreadsheet": 42
+      },
+      "tier change, difference billed late": {
+        "count": 62,
+        "flagged": 0,
+        "flaggedBySpreadsheet": 62
+      },
+      "father and son, same name": {
+        "count": 88,
+        "flagged": 2,
+        "flaggedBySpreadsheet": 71
+      },
+      "charge and reversal on one invoice": {
+        "count": 53,
+        "flagged": 0,
+        "flaggedBySpreadsheet": 53
+      },
+      "three paydays": {
+        "count": 36,
+        "flagged": 0,
+        "flaggedBySpreadsheet": 0
+      },
+      "fourth child not charged": {
+        "count": 18,
+        "flagged": 0,
+        "flaggedBySpreadsheet": 6
+      },
+      "started after the 15th, not billed yet": {
+        "count": 22,
+        "flagged": 0,
+        "flaggedBySpreadsheet": 22
+      },
+      "catch-up deduction, no note": {
+        "count": 7,
+        "flagged": 7,
+        "flaggedBySpreadsheet": 7
+      }
+    }
+  },
+  "hard": {
+    "data": "synthetic: fictional companies from sim/generate.ts, no real people or employers; harder files: no IDs or birthdays on the invoice, more name errors, gaps in HR",
+    "seeds": "9001-9060",
+    "heldOut": true,
+    "companyMonths": 60,
+    "employees": 3505,
+    "smallest": 16,
+    "largest": 204,
+    "invoiceLines": 8463,
+    "payrollLines": 14929,
+    "check": {
+      "planted": 371,
+      "found": 320,
+      "falseAlarms": 82,
+      "precision": 0.796,
+      "recall": 0.863,
+      "falseAlarmsPerCompany": 1.37,
+      "companiesWithNoFalseAlarm": 17,
+      "dollarsPlanted": 158594.82,
+      "dollarsFound": 130479.56,
+      "dollarsInFalseAlarms": 34063.29,
+      "amountRight": 0.978,
+      "byType": {
+        "left_still_billed": {
+          "planted": 46,
+          "found": 32,
+          "falseAlarms": 2,
+          "precision": 0.941,
+          "recall": 0.696
+        },
+        "billed_not_enrolled": {
+          "planted": 30,
+          "found": 26,
+          "falseAlarms": 13,
+          "precision": 0.667,
+          "recall": 0.867
+        },
+        "missing_from_invoice": {
+          "planted": 39,
+          "found": 38,
+          "falseAlarms": 14,
+          "precision": 0.731,
+          "recall": 0.974
+        },
+        "wrong_tier": {
+          "planted": 48,
+          "found": 40,
+          "falseAlarms": 0,
+          "precision": 1,
+          "recall": 0.833
+        },
+        "rate_error": {
+          "planted": 38,
+          "found": 31,
+          "falseAlarms": 15,
+          "precision": 0.674,
+          "recall": 0.816
+        },
+        "deduction_missing": {
+          "planted": 43,
+          "found": 43,
+          "falseAlarms": 3,
+          "precision": 0.935,
+          "recall": 1
+        },
+        "deduction_wrong": {
+          "planted": 45,
+          "found": 45,
+          "falseAlarms": 34,
+          "precision": 0.57,
+          "recall": 1
+        },
+        "retro_error": {
+          "planted": 28,
+          "found": 26,
+          "falseAlarms": 1,
+          "precision": 0.963,
+          "recall": 0.929
+        },
+        "duplicate_line": {
+          "planted": 27,
+          "found": 12,
+          "falseAlarms": 0,
+          "precision": 1,
+          "recall": 0.444
+        },
+        "dependent_over_age": {
+          "planted": 27,
+          "found": 27,
+          "falseAlarms": 0,
+          "precision": 1,
+          "recall": 1
+        }
+      },
+      "ownerRight": 0.997
+    },
+    "checkAfterAnswers": {
+      "planted": 371,
+      "found": 362,
+      "falseAlarms": 78,
+      "precision": 0.823,
+      "recall": 0.976,
+      "falseAlarmsPerCompany": 1.3,
+      "companiesWithNoFalseAlarm": 20,
+      "dollarsPlanted": 158594.82,
+      "dollarsFound": 153086.89,
+      "dollarsInFalseAlarms": 33319.89,
+      "amountRight": 0.992,
+      "byType": {
+        "left_still_billed": {
+          "planted": 46,
+          "found": 42,
+          "falseAlarms": 2,
+          "precision": 0.955,
+          "recall": 0.913
+        },
+        "billed_not_enrolled": {
+          "planted": 30,
+          "found": 30,
+          "falseAlarms": 13,
+          "precision": 0.698,
+          "recall": 1
+        },
+        "missing_from_invoice": {
+          "planted": 39,
+          "found": 39,
+          "falseAlarms": 6,
+          "precision": 0.867,
+          "recall": 1
+        },
+        "wrong_tier": {
+          "planted": 48,
+          "found": 46,
+          "falseAlarms": 0,
+          "precision": 1,
+          "recall": 0.958
+        },
+        "rate_error": {
+          "planted": 38,
+          "found": 38,
+          "falseAlarms": 17,
+          "precision": 0.691,
+          "recall": 1
+        },
+        "deduction_missing": {
+          "planted": 43,
+          "found": 43,
+          "falseAlarms": 3,
+          "precision": 0.935,
+          "recall": 1
+        },
+        "deduction_wrong": {
+          "planted": 45,
+          "found": 45,
+          "falseAlarms": 33,
+          "precision": 0.577,
+          "recall": 1
+        },
+        "retro_error": {
+          "planted": 28,
+          "found": 28,
+          "falseAlarms": 4,
+          "precision": 0.875,
+          "recall": 1
+        },
+        "duplicate_line": {
+          "planted": 27,
+          "found": 24,
+          "falseAlarms": 0,
+          "precision": 1,
+          "recall": 0.889
+        },
+        "dependent_over_age": {
+          "planted": 27,
+          "found": 27,
+          "falseAlarms": 0,
+          "precision": 1,
+          "recall": 1
+        }
+      }
+    },
+    "spreadsheet": {
+      "planted": 371,
+      "found": 239,
+      "falseAlarms": 4430,
+      "precision": 0.051,
+      "recall": 0.644,
+      "falseAlarmsPerCompany": 73.83,
+      "companiesWithNoFalseAlarm": 0,
+      "dollarsPlanted": 158594.82,
+      "dollarsFound": 87601.21,
+      "dollarsInFalseAlarms": 3985146.88,
+      "amountRight": 0.912,
+      "byType": {
+        "left_still_billed": {
+          "planted": 46,
+          "found": 20,
+          "falseAlarms": 59,
+          "precision": 0.253,
+          "recall": 0.435
+        },
+        "billed_not_enrolled": {
+          "planted": 30,
+          "found": 27,
+          "falseAlarms": 1722,
+          "precision": 0.015,
+          "recall": 0.9
+        },
+        "missing_from_invoice": {
+          "planted": 39,
+          "found": 39,
+          "falseAlarms": 1716,
+          "precision": 0.022,
+          "recall": 1
+        },
+        "wrong_tier": {
+          "planted": 48,
+          "found": 24,
+          "falseAlarms": 0,
+          "precision": 1,
+          "recall": 0.5
+        },
+        "rate_error": {
+          "planted": 38,
+          "found": 15,
+          "falseAlarms": 175,
+          "precision": 0.079,
+          "recall": 0.395
+        },
+        "deduction_missing": {
+          "planted": 43,
+          "found": 43,
+          "falseAlarms": 625,
+          "precision": 0.064,
+          "recall": 1
+        },
+        "deduction_wrong": {
+          "planted": 45,
+          "found": 37,
+          "falseAlarms": 37,
+          "precision": 0.5,
+          "recall": 0.822
+        },
+        "retro_error": {
+          "planted": 28,
+          "found": 0,
+          "falseAlarms": 0,
+          "precision": null,
+          "recall": 0
+        },
+        "duplicate_line": {
+          "planted": 27,
+          "found": 7,
+          "falseAlarms": 54,
+          "precision": 0.115,
+          "recall": 0.259
+        },
+        "dependent_over_age": {
+          "planted": 27,
+          "found": 27,
+          "falseAlarms": 42,
+          "precision": 0.391,
+          "recall": 1
+        }
+      }
+    },
+    "spreadsheetWithIds": {
+      "planted": 371,
+      "found": 242,
+      "falseAlarms": 4182,
+      "precision": 0.055,
+      "recall": 0.652,
+      "falseAlarmsPerCompany": 69.7,
+      "companiesWithNoFalseAlarm": 0,
+      "dollarsPlanted": 158594.82,
+      "dollarsFound": 87620.15,
+      "dollarsInFalseAlarms": 3907330.65,
+      "amountRight": 0.921,
+      "byType": {
+        "left_still_billed": {
+          "planted": 46,
+          "found": 20,
+          "falseAlarms": 59,
+          "precision": 0.253,
+          "recall": 0.435
+        },
+        "billed_not_enrolled": {
+          "planted": 30,
+          "found": 27,
+          "falseAlarms": 1722,
+          "precision": 0.015,
+          "recall": 0.9
+        },
+        "missing_from_invoice": {
+          "planted": 39,
+          "found": 39,
+          "falseAlarms": 1716,
+          "precision": 0.022,
+          "recall": 1
+        },
+        "wrong_tier": {
+          "planted": 48,
+          "found": 24,
+          "falseAlarms": 0,
+          "precision": 1,
+          "recall": 0.5
+        },
+        "rate_error": {
+          "planted": 38,
+          "found": 15,
+          "falseAlarms": 175,
+          "precision": 0.079,
+          "recall": 0.395
+        },
+        "deduction_missing": {
+          "planted": 43,
+          "found": 43,
+          "falseAlarms": 372,
+          "precision": 0.104,
+          "recall": 1
+        },
+        "deduction_wrong": {
+          "planted": 45,
+          "found": 40,
+          "falseAlarms": 42,
+          "precision": 0.488,
+          "recall": 0.889
+        },
+        "retro_error": {
+          "planted": 28,
+          "found": 0,
+          "falseAlarms": 0,
+          "precision": null,
+          "recall": 0
+        },
+        "duplicate_line": {
+          "planted": 27,
+          "found": 7,
+          "falseAlarms": 54,
+          "precision": 0.115,
+          "recall": 0.259
+        },
+        "dependent_over_age": {
+          "planted": 27,
+          "found": 27,
+          "falseAlarms": 42,
+          "precision": 0.391,
+          "recall": 1
+        }
+      }
+    },
+    "matching": {
+      "linksMadeAutomatically": 5977,
+      "wrongLinks": 0,
+      "linkedWithoutAnId": 4230,
+      "sentToAPerson": 712,
+      "sentPerCompany": 11.87,
+      "sentThatWereTheSamePerson": 703,
+      "errorsWaitingOnAnAnswer": 42
+    },
+    "lookAlikes": {
+      "total": 804,
+      "flagged": 35,
+      "flaggedBySpreadsheet": 534,
+      "byKind": {
+        "father and son, same name": {
+          "count": 28,
+          "flagged": 6,
+          "flaggedBySpreadsheet": 19
+        },
+        "birthday since renewal": {
+          "count": 338,
+          "flagged": 8,
+          "flaggedBySpreadsheet": 168
+        },
+        "fourth child not charged": {
+          "count": 15,
+          "flagged": 0,
+          "flaggedBySpreadsheet": 9
+        },
+        "new hire, cover starts later": {
+          "count": 83,
+          "flagged": 0,
+          "flaggedBySpreadsheet": 83
+        },
+        "three paydays": {
+          "count": 17,
+          "flagged": 0,
+          "flaggedBySpreadsheet": 0
+        },
+        "catch-up deduction, noted": {
+          "count": 10,
+          "flagged": 0,
+          "flaggedBySpreadsheet": 10
+        },
+        "left this month, cover runs on": {
+          "count": 47,
+          "flagged": 2,
+          "flaggedBySpreadsheet": 18
+        },
+        "left, chose COBRA": {
+          "count": 40,
+          "flagged": 1,
+          "flaggedBySpreadsheet": 22
+        },
+        "late termination, credited in full": {
+          "count": 36,
+          "flagged": 1,
+          "flaggedBySpreadsheet": 15
+        },
+        "added late, two months billed": {
+          "count": 45,
+          "flagged": 0,
+          "flaggedBySpreadsheet": 45
+        },
+        "tier change, difference billed late": {
+          "count": 25,
+          "flagged": 0,
+          "flaggedBySpreadsheet": 25
+        },
+        "on leave, no paycheck": {
+          "count": 27,
+          "flagged": 0,
+          "flaggedBySpreadsheet": 27
+        },
+        "disabled dependent over the limit": {
+          "count": 23,
+          "flagged": 1,
+          "flaggedBySpreadsheet": 23
+        },
+        "dependent reaches the limit this month": {
+          "count": 19,
+          "flagged": 0,
+          "flaggedBySpreadsheet": 19
+        },
+        "catch-up deduction, no note": {
+          "count": 15,
+          "flagged": 15,
+          "flaggedBySpreadsheet": 15
+        },
+        "started after the 15th, not billed yet": {
+          "count": 12,
+          "flagged": 0,
+          "flaggedBySpreadsheet": 12
+        },
+        "charge and reversal on one invoice": {
+          "count": 24,
+          "flagged": 1,
+          "flaggedBySpreadsheet": 24
+        }
+      }
+    }
+  }
+}

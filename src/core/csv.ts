@@ -51,9 +51,12 @@ function guessSeparator(src: string): string {
   return [',', ';', '\t'].sort((a, b) => count(b) - count(a))[0];
 }
 
+/** A cell that starts like a formula would run when opened in a spreadsheet. Amounts such as -40.00 are left alone. */
+const defuse = (c: string) => (/^[=+@\t\r]|^-(?![\d$.,]+$)/.test(c) ? `'${c}` : c);
+
 export function toCsv(rows: string[][]): string {
   return rows
-    .map((r) => r.map((c) => (/[",\n\r;\t]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(','))
+    .map((r) => r.map(defuse).map((c) => (/[",\n\r;\t]/.test(c) ? `"${c.replace(/"/g, '""')}"` : c)).join(','))
     .join('\n') + '\n';
 }
 

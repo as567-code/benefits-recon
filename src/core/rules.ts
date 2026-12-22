@@ -49,9 +49,10 @@ export interface Price {
 /** Date that fixes everyone's age for the month being priced. */
 export function ageDate(month: string, s: Settings): string {
   if (s.ageRule === 'invoice-month') return firstDay(month);
-  let renewal = s.planYearStart;
-  while (monthOf(renewal) > month) renewal = `${+renewal.slice(0, 4) - 1}${renewal.slice(4)}`;
-  return renewal;
+  // The renewal on or before this month: same day, this year or the one before.
+  const inYear = `${month.slice(0, 4)}${s.planYearStart.slice(4)}`;
+  if (monthOf(s.planYearStart) <= month) return s.planYearStart;
+  return monthOf(inYear) <= month ? inYear : `${+month.slice(0, 4) - 1}${s.planYearStart.slice(4)}`;
 }
 
 const inPlanYear = (month: string, s: Settings) => month >= monthOf(s.planYearStart);
