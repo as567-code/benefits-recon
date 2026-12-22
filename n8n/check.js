@@ -11,8 +11,8 @@ for (const kind of ['invoice', 'hr', 'payroll']) {
 const given = typeof cfg.client === 'string' ? JSON.parse(cfg.client || '{}') : cfg.client;
 const r = B.runCheck(files, B.guessSettings(files, given));
 const usd = B.usd;
-// Names come from uploaded files. Escaped, they cannot turn into links or mentions in Slack.
-const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+// Names come from uploaded files. Cleaned like this, they cannot become links, mentions or formatting in Slack.
+const esc = (t) => String(t ?? '').replace(/[*_~`]/g, '').replace(/:\/\//g, ': //').replace(/\.(?=[a-z]{2,})/gi, '. ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const line = (f, i) => `${i + 1}. *${esc(f.title)}*: ${usd(f.amount)}${f.recurring ? ' a month' : ' once'} (${B.OWNER_LABEL[f.owner]})`;
 // Only what a person can read in Slack can be approved, so both lists come from the same slice.
 const listed = r.findings.slice(0, 100);

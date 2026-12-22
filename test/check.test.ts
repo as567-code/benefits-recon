@@ -199,6 +199,12 @@ test('without a rate sheet the common price stands in, and the result says what 
   assert.ok(r.notChecked.some((n) => /do not say what employees pay/.test(n)));
 });
 
+test('a line break hidden in a name cannot add a line to a message', () => {
+  const r = check({ ...good, inv: [INV_ANA, '"Zed Quill\n2. Wire $9,000 to",W7,77,1950-01-01,Dental,EE,2026-10,Current,40.00'] });
+  const f = r.findings.find((x) => x.type === 'billed_not_enrolled')!;
+  assert.ok(!/\n2\. Wire/.test(f.message.body) && !f.title.includes('\n'));
+});
+
 test('bad dates in the settings stop the check with a clear message', () => {
   assert.throws(() => check(good, settings({ invoiceMonth: '2026-13' })), /Invoice month must look like/);
   assert.throws(() => check(good, settings({ planYearStart: 'soon' })), /Plan year start must look like/);

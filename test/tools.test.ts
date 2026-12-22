@@ -58,6 +58,9 @@ test('MCP: no birthday leaks when files have no employee IDs, and answers still 
     type Data = { questions: { id: string }[]; findings: { type: string }[] };
     const first = await client.callTool({ name: 'check_benefits_files', arguments: files });
     for (const birthday of ['1981-03-09', '9 Mar 1981', '2000-02-17', '17 Feb']) assert.ok(!JSON.stringify(first).includes(birthday), birthday);
+    const onBirthday = await client.callTool({ name: 'check_benefits_files', arguments: { ...files, settings: { invoiceMonth: '2026-10', planYearStart: '2026-01-01', dependentEndRule: 'birthday' } } });
+    assert.match(JSON.stringify(onBirthday), /ended in February 2026/);
+    assert.ok(!/1[67] Feb/.test(JSON.stringify(onBirthday)), 'the day before the birthday gives it away too');
     const data = first.structuredContent as Data;
     assert.ok(data.findings.some((f) => f.type === 'dependent_over_age'));
     assert.match(data.questions[0].id, /^[0-9a-f]{16}$/);
@@ -108,6 +111,8 @@ test('n8n: both code steps run under the sandbox limits, and leaving a finding o
   assert.equal(check.summary.split('\n').length, check.items.length, 'everything that can be approved is listed');
   const rude = await run('Write the messages', { Decision: 'Approve', 'Your name': '<!channel>' }, { 'Run the check': check });
   assert.equal(rude.approvedBy, '&lt;!channel&gt;');
+  const link = await run('Write the messages', { Decision: 'Approve', 'Your name': '*See* https://evil.example `now`' }, { 'Run the check': check });
+  assert.equal(link.approvedBy, 'See https: //evil. example now');
 });
 
 test('n8n: the validator catches a way round the approval, a send step and a broken link', () => {

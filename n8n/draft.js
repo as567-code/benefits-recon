@@ -1,5 +1,5 @@
 // Runs only on the approved branch. Builds the messages from the findings that were kept.
-const esc = (t) => String(t ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const esc = (t) => String(t ?? '').replace(/[*_~`]/g, '').replace(/:\/\//g, ': //').replace(/\.(?=[a-z]{2,})/gi, '. ').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const check = $('Run the check').first().json;
 const form = $input.first().json;
 const skip = new Set(String(form['Leave out (numbers)'] || '').split(/[^0-9]+/).filter(Boolean).map(Number));

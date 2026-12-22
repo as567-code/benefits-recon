@@ -4,7 +4,7 @@ import { runCheck } from './core/check.ts';
 import { missingFields, readFile } from './core/columns.ts';
 import { guessSettings } from './core/guess.ts';
 import { OWNER_LABEL } from './core/messages.ts';
-import type { CheckResult, Decision, FileInput, FileKind, Settings } from './core/types.ts';
+import type { CheckResult, Decision, FileInput, FileKind, MatchQuestion, Settings } from './core/types.ts';
 import { prettyMonth, usd } from './core/values.ts';
 
 /** Accepts CSV text or a path to a .csv file. */
@@ -29,7 +29,7 @@ export function checkTexts(texts: Record<FileKind, string>, given: Partial<Setti
   return result;
 }
 
-export function describe(r: CheckResult, idOf: (id: string) => string = (id) => id): string {
+export function describe(r: CheckResult, idOf: (q: MatchQuestion) => string = (q) => q.id): string {
   const s = r.settings;
   const out = [
     `${s.client}, ${prettyMonth(s.invoiceMonth)}`,
@@ -42,7 +42,7 @@ export function describe(r: CheckResult, idOf: (id: string) => string = (id) => 
   });
   if (r.questions.length) {
     out.push('', 'Needs a person: are these the same?');
-    for (const q of r.questions) out.push(`  - "${q.recordName}" (${q.file}) and "${q.hrName}" (HR), score ${q.score}, ${usd(q.held)} waiting. ${q.reasons.join('. ')}.`, `    id: ${idOf(q.id)}`);
+    for (const q of r.questions) out.push(`  - "${q.recordName}" (${q.file}) and "${q.hrName}" (HR), score ${q.score}, ${usd(q.held)} waiting. ${q.reasons.join('. ')}.`, `    id: ${idOf(q)}`);
   }
   if (r.cleared.length) {
     out.push('', `Looked wrong but is right (${r.cleared.length}):`);

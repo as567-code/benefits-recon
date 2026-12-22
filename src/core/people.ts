@@ -140,9 +140,11 @@ const TOTAL = /^(sub ?total|total|grand total|totals|balance|amount due|page \d|
 const isTotalRow = (cells: string[], name: PersonName, planKnown: boolean) =>
   TOTAL.test(name.raw) || (!planKnown && TOTAL.test(cells.find((c) => c.trim()) ?? ''));
 
+/** A name goes into messages a person approves, so line breaks and control characters in a cell must not add lines to them. */
 export function display(n: PersonName): string {
-  const m = n.raw.match(/^([^,]+),\s*(.+)$/);
-  const text = m ? `${m[2]} ${m[1]}` : n.raw;
+  const raw = n.raw.replace(/[\s\p{Cc}\p{Cf}]+/gu, ' ').trim().slice(0, 80);
+  const m = raw.match(/^([^,]+),\s*(.+)$/);
+  const text = m ? `${m[2]} ${m[1]}` : raw;
   // Carriers often print in capitals.
   return text === text.toUpperCase() ? text.toLowerCase().replace(/(^|[\s'-])\p{L}/gu, (c) => c.toUpperCase()) : text;
 }

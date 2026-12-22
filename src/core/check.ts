@@ -539,10 +539,12 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
         if (d.relationship !== 'child' || !d.dob) continue;
         const ends = childCoverEnds(d.dob, plan, s);
         const limit = plan.dependentAgeLimit ?? s.dependentAgeLimit;
+        // When cover ends on the birthday itself, the exact end date would give the birthday away.
+        const endText = s.dependentEndRule === 'birthday' ? prettyMonth(monthOf(ends)) : prettyDate(ends);
         const turned = `${+d.dob.slice(0, 4) + limit}${d.dob.slice(4)}`;
         if (ends >= firstDay(month)) {
           if (turned <= lastDay(month) && !d.disabled)
-            cleared.push({ kind: 'turning-limit', person: person.display, what: `${display(d.name)} has turned ${limit}`, why: `They are covered until ${prettyDate(ends)}. Remind HR to end cover and offer continuation.`, evidence: refs('hr', [d.row]) });
+            cleared.push({ kind: 'turning-limit', person: person.display, what: `${display(d.name)} has turned ${limit}`, why: `They are covered until ${endText}. Remind HR to end cover and offer continuation.`, evidence: refs('hr', [d.row]) });
           continue;
         }
         if (d.disabled) {
@@ -557,9 +559,9 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
           type: 'dependent_over_age', person, sub: subs[0] ?? null, pay: pay[0] ?? null, benefit: b, amount, direction: amount ? 'overbilled' : 'none', recurring: true,
           duration: { months: monthsBetween(since, month) + 1, since, basis: 'end of cover at the age limit' },
           owner: 'hr', ownerReason: 'HR has to confirm the dependent\'s status before anyone ends their cover.',
-          why: `${display(d.name)} turned ${limit} in ${prettyMonth(monthOf(turned))}. The plan's cover for children ended ${prettyDate(ends)}, so claims could be refused.`,
+          why: `${display(d.name)} turned ${limit} in ${prettyMonth(monthOf(turned))}. The plan's cover for children ended ${s.dependentEndRule === 'birthday' ? 'in ' : ''}${endText}, so claims could be refused.`,
           detail: `${label(b)}: ${amount ? `${usd(amount)} a month for them` : 'no change in premium, because the rest of the family keeps the tier'}.`,
-          line: `${label(b)}: ${display(d.name)} (child) turned ${limit} in ${prettyMonth(monthOf(turned))}. The plan covers children until ${prettyDate(ends)}.`,
+          line: `${label(b)}: ${display(d.name)} (child) turned ${limit} in ${prettyMonth(monthOf(turned))}. The plan covers children until ${endText}.`,
           invoiceRows: subs.flatMap((x) => x.lines.filter((l) => l.benefit === b && l.month === month).map((l) => l.row)), hrRows: [found.e.row, d.row], contextRows: [found.e.row],
           payRows: pay.flatMap((x) => x.lines.filter((l) => l.benefit === b).map((l) => l.row)),
           highlight: { hr: ['dob'] }, extraKey: display(d.name), who: display(d.name),
