@@ -88,6 +88,13 @@ function change(apply: () => void, how: string) {
   if (was && !result.findings.some((f) => f.id === selected)) gone = { title: was.title, how };
   else if (asked && !result.questions.some((q) => q.id === selected)) gone = { title: `${asked.recordName} and ${asked.hrName}`, how };
   else gone = null;
+  // An approval is for the words that were approved. If the finding now says something else, ask again.
+  for (const old of before.findings) {
+    const now = result.findings.find((f) => f.id === old.id);
+    if (now && now.message.body === old.message.body) continue;
+    marks.delete(old.id);
+    texts.delete(old.id);
+  }
   const diff = result.findings.length - before.findings.length;
   say(`${how} ${diff === 0 ? 'Same number of findings.' : `${Math.abs(diff)} ${diff < 0 ? 'fewer' : 'more'}.`} ${usd(result.totals.thisMonth)} does not match.`);
   render();

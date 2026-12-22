@@ -59,13 +59,23 @@ test('MCP: no birthday leaks when files have no employee IDs, and answers still 
     const first = await client.callTool({ name: 'check_benefits_files', arguments: files });
     for (const birthday of ['1981-03-09', '9 Mar 1981', '2000-02-17', '17 Feb']) assert.ok(!JSON.stringify(first).includes(birthday), birthday);
     const onBirthday = await client.callTool({ name: 'check_benefits_files', arguments: { ...files, settings: { invoiceMonth: '2026-10', planYearStart: '2026-01-01', dependentEndRule: 'birthday' } } });
-    assert.match(JSON.stringify(onBirthday), /ended in February 2026/);
+    assert.match(JSON.stringify(onBirthday), /cover for children ends on the birthday/);
     assert.ok(!/1[67] Feb/.test(JSON.stringify(onBirthday)), 'the day before the birthday gives it away too');
     const data = first.structuredContent as Data;
     assert.ok(data.findings.some((f) => f.type === 'dependent_over_age'));
     assert.match(data.questions[0].id, /^[0-9a-f]{16}$/);
     const second = await client.callTool({ name: 'check_benefits_files', arguments: { ...files, decisions: [{ id: data.questions[0].id, same: true }] } });
     assert.equal((second.structuredContent as Data).questions.length, 0);
+
+    // The same row now holds someone else: the old answer and the old approval must not carry over.
+    const changed = { ...files, invoice: files.invoice.replace('Bob', 'Bobby') };
+    const third = await client.callTool({ name: 'check_benefits_files', arguments: { ...changed, decisions: [{ id: data.questions[0].id, same: true }] } });
+    assert.equal((third.structuredContent as Data).questions.length, 1);
+    assert.match(JSON.stringify(third), /1 answer does not fit any question/);
+    const approved = (first.structuredContent as { findings: { id: string }[] }).findings.map((f) => f.id);
+    const stale = await client.callTool({ name: 'draft_message', arguments: { ...changed, to: 'hr', approved } });
+    assert.equal(stale.isError, true);
+    assert.equal((await client.callTool({ name: 'draft_message', arguments: { ...files, to: 'hr', approved } })).isError, undefined);
   } finally {
     await client.close();
   }
