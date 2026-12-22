@@ -1,0 +1,33 @@
+{
+  "name": "benefits-recon",
+  "version": "1.0.0",
+  "description": "Compares an insurer invoice, an HR enrollment list and payroll deductions, and drafts the fixes for a person to approve.",
+  "license": "MIT",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "exports": "./src/core/index.ts",
+  "scripts": {
+    "test": "node --test 'test/*.test.ts'",
+    "typecheck": "tsc --noEmit",
+    "check": "node src/cli.ts",
+    "eval": "node scripts/eval.ts",
+    "eval:tune": "node scripts/eval.ts --tune",
+    "demo": "node scripts/make-demo.ts",
+    "build": "node scripts/build.ts",
+    "n8n:validate": "node scripts/validate-n8n.ts",
+    "n8n:run": "node scripts/run-n8n-local.ts",
+    "mcp": "node src/mcp/server.ts"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.32.3",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "esbuild": "^0.28.2",
+    "typescript": "^7.1.2"
+  }
+}
