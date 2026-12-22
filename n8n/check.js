@@ -11,18 +11,23 @@ for (const kind of ['invoice', 'hr', 'payroll']) {
 const given = typeof cfg.client === 'string' ? JSON.parse(cfg.client || '{}') : cfg.client;
 const r = B.runCheck(files, B.guessSettings(files, given));
 const usd = B.usd;
-const line = (f, i) => `${i + 1}. *${f.title}*: ${usd(f.amount)}${f.recurring ? ' a month' : ' once'} (${B.OWNER_LABEL[f.owner]})`;
-const shown = r.findings.slice(0, 20).map(line);
-if (r.findings.length > 20) shown.push(`…and ${r.findings.length - 20} more`);
-const questions = r.questions.map((q) => `• "${q.recordName}" (${q.file}) and "${q.hrName}" (HR): ${usd(q.held)} waiting`);
+// Names come from uploaded files. Escaped, they cannot turn into links or mentions in Slack.
+const esc = (t) => String(t).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const line = (f, i) => `${i + 1}. *${esc(f.title)}*: ${usd(f.amount)}${f.recurring ? ' a month' : ' once'} (${B.OWNER_LABEL[f.owner]})`;
+// Only what a person can read in Slack can be approved, so both lists come from the same slice.
+const listed = r.findings.slice(0, 100);
+const shown = listed.map(line);
+if (r.findings.length > listed.length) shown.push(`${r.findings.length - listed.length} smaller findings are not listed here and are not part of this approval.`);
+const questions = r.questions.map((q) => `• "${esc(q.recordName)}" (${q.file}) and "${esc(q.hrName)}" (HR): ${usd(q.held)} waiting`);
 return [{
   json: {
     count: r.findings.length + r.questions.length,
-    title: `${r.settings.client}, ${B.prettyMonth(r.settings.invoiceMonth)}: ${usd(r.totals.thisMonth)} does not match`,
+    title: `${esc(r.settings.client)}, ${B.prettyMonth(r.settings.invoiceMonth)}: ${usd(r.totals.thisMonth)} does not match`,
     summary: shown.join('\n') || 'No findings.',
     questions: questions.length ? `*Same person? Please check ${questions.length === 1 ? 'this' : 'these'}*\n${questions.join('\n')}` : '',
-    items: r.findings.map((f, i) => ({ number: i + 1, owner: f.owner, text: B.body(f) })),
+    items: listed.map((f, i) => ({ number: i + 1, owner: f.owner, text: B.body(f) })),
     client: r.settings.client,
+    slackClient: esc(r.settings.client),
     insurer: r.settings.insurer,
     month: B.prettyMonth(r.settings.invoiceMonth),
   },

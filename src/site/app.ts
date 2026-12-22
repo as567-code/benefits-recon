@@ -137,7 +137,7 @@ function monthView() {
     h('p', { class: 'more' },
       `${n} ${n === 1 ? 'finding' : 'findings'} across a ${usd(result.counts.invoiceTotal)} invoice, ${result.counts.hrPeople} people in HR and ${result.counts.payrollLines} payroll deductions.`,
       t.toDate > t.thisMonth ? ` Up to ${usd(t.toDate)} since the errors began, if earlier months looked the same.` : ''),
-    kept ? h('p', { class: 'more' }, `Your files have the same columns as the last set, so ${s.client}'s rules and rates were kept. Change them under Rules.`) : null,
+    kept ? h('p', { class: 'more' }, `Your files have the same columns as the last set, so the rules and rates for ${s.client} were kept. Change them under Rules.`) : null,
     h('dl', { class: 'split' }, part('Charged too much by the insurer', t.byDirection.overbilled), part('Not billed yet, will be owed', t.byDirection.underbilled), part('Not taken from pay', t.byDirection.uncollected), part('Taken from pay by mistake', t.byDirection.overcollected)),
   );
 }
@@ -207,7 +207,7 @@ function findingView(f: Finding, undoBtn: Child): Child[] {
     f.people ? h('p', { class: 'hint' }, f.people.join(', ')) : null,
     benefits.length > 1 ? h('div', { class: 'plans', role: 'group', 'aria-label': 'Plan' }, benefits.map((b) => h('button', { class: 'btn small', 'data-key': `plan-${b}`, 'aria-pressed': String(b === shown), onclick: () => { plan = b; render(); } }, label(b)))) : null,
     compare(f.evidence.map((e) => ({ ...e, rows: e.rows.filter((r) => !r.benefit || r.benefit === shown).slice(0, 6) })), f.people ? undefined : f.expected.find((x) => x.benefit === shown)),
-    h('p', { class: 'hint' }, 'Marked cells are where the files disagree. Change any value and the check runs again.'),
+    h('p', { class: 'hint' }, 'The marked lines are where the files disagree. Change any value and the check runs again.'),
     undoBtn && h('div', { class: 'acts' }, undoBtn),
     h('dl', { class: 'facts' }, facts.map(([k, v, s]) => h('div', {}, h('dt', {}, k), h('dd', {}, v, h('small', {}, s))))),
     h('h3', {}, `Draft message to ${f.owner === 'insurer' ? 'the insurer' : OWNER_LABEL[f.owner] === 'HR' ? 'HR' : 'payroll'}`),
@@ -262,7 +262,7 @@ function compare(evidence: { file: FileKind; rows: RowRef[]; highlight: string[]
   const wide = matchMedia('(min-width: 621px)').matches;
   const rows = ASPECTS.flatMap((a) => {
     let broken = false;
-    let any = false;
+    let any = a.label === 'Name';
     const cells = kinds.map((k) => {
       const e = by.get(k)!;
       const { table, mapping } = data.files[k];
@@ -275,19 +275,23 @@ function compare(evidence: { file: FileKind; rows: RowRef[]; highlight: string[]
         const groups = new Map<string, number[]>();
         for (const r of e.rows) groups.set(table.rows[r.row][col] ?? '', [...(groups.get(table.rows[r.row][col] ?? '') ?? []), r.row]);
         const always = ['name', 'amount', 'payDate', 'plan', 'code'].includes(f);
-        const marked = e.highlight.includes(f) || (e.highlight.includes('name') && ['lastName', 'firstName'].includes(f));
+        const named = e.highlight.includes(f) || (e.highlight.includes('name') && ['lastName', 'firstName'].includes(f));
+        const context = new Set(e.rows.filter((r) => r.context).map((r) => r.row));
         for (const [value, rs] of groups) {
-          if (!value && !always && !marked) continue;
-          if (value && (always || marked || a.label === 'Who is covered' || a.label.endsWith('ID') || a.label === 'Date of birth' || a.label.startsWith('Cover') || a.label === 'Also known as' || a.label === 'Status' || a.label === 'Month or pay date')) any = true;
+          const marked = named && value !== '' && rs.some((r) => !context.has(r));
+          if (!value && !always) continue;
+          if (value && (always || marked || a.label === 'Who is covered' || a.label.endsWith('ID') || a.label === 'Date of birth' || a.label.startsWith('Cover') || a.label === 'Also known as' || (a.label === 'Relationship' && e.rows.length > 1) || a.label === 'Status' || a.label === 'Month or pay date')) any = true;
           if (marked) hit = any = true;
+          const cls = marked ? 'hit' : undefined;
           const key = `cell-${k}-${col}-${rs[0]}`;
-          inputs.push(h('input', { type: 'text', value, title: value, 'data-key': key, 'aria-label': `${table.headers[col]}, ${FILE_LABEL[k]}, line ${table.lines[rs[0]]}`, onchange: (ev: Event) => edit(k, col, rs, (ev.target as HTMLInputElement).value), onkeydown: (ev: KeyboardEvent) => { if (ev.key === 'Enter') (ev.target as HTMLInputElement).blur(); } }));
+          inputs.push(h('input', { type: 'text', class: cls, value, title: value, 'data-key': key, 'aria-label': `${table.headers[col]}, ${FILE_LABEL[k]}, line ${table.lines[rs[0]]}`, onchange: (ev: Event) => edit(k, col, rs, (ev.target as HTMLInputElement).value), onkeydown: (ev: KeyboardEvent) => { if (ev.key === 'Enter') (ev.target as HTMLInputElement).blur(); } }));
         }
       }
       if (hit) broken = true;
       const first = a.label === 'Name';
-      const say = first && !e.rows.length ? e.absent ?? ABSENT[k] : a.label === 'Amount' && k === 'hr' && expected ? `${expected.file === 'invoice' ? 'Rate sheet' : 'Their share'}: ${usd(expected.amount)}` : null;
-      return h('div', { class: `cell${hit ? ' hit' : ''}${first && inputs.length === 2 && cols.length === 2 ? ' pair' : ''}` }, wide || !(inputs.length || say !== null) ? null : h('span', { class: 'src' }, k === 'invoice' ? 'Invoice' : FILE_LABEL[k]), inputs.length ? inputs : say !== null ? h('span', { class: 'none' }, say) : null);
+      const say = first && !e.rows.length ? e.absent ?? ABSENT[k] : a.label === 'Amount' && k === 'hr' && expected ? `${expected.file === 'invoice' ? 'Rate sheet' : 'Their share'}: ${usd(expected.amount)}` : a.label === 'Amount' && expected?.file === k && !e.rows.length ? (k === 'invoice' ? 'Not billed' : 'Nothing taken') : null;
+      if (say === 'Not billed' || say === 'Nothing taken') broken = any = true;
+      return h('div', { class: `cell${first && inputs.length === 2 && cols.length === 2 ? ' pair' : ''}` }, wide || !(inputs.length || say !== null) ? null : h('span', { class: 'src' }, k === 'invoice' ? 'Invoice' : FILE_LABEL[k]), inputs.length ? inputs : say !== null ? h('span', { class: 'none' }, say) : null);
     });
     if (!any) return [];
     return [{ rank: a.label === 'Name' ? 0 : broken ? 1 : 2, el: h('div', { class: `cols row${size}${broken ? ' broken' : ''}` }, h('div', { class: 'lab' }, a.label, broken ? h('span', { class: 'ne', role: 'img', 'aria-label': 'does not match' }, '≠') : null), cells) }];

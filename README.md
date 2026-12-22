@@ -19,7 +19,7 @@ Each finding shows the rows it came from, the monthly amount, how long it has be
 
 ## Two things it takes care over
 
-**Names.** "Bob Lee", "LEE, ROBERT" and employee 0042 may be one person. IDs and birthdays decide first, then a score. If the score isn't clear, it asks, and holds back any finding that depends on the answer. It never merges two records silently.
+**Names.** "Bob Lee", "LEE, ROBERT" and employee 0042 may be one person. IDs and birthdays decide first, then a score. If the score isn't clear, it asks, and holds back any finding that depends on the answer. When it links two names that look different, it lists them with the score and the reason, so nothing is merged silently.
 
 **Things that look wrong but are right.** Someone who left on the 12th is still covered until the 31st. A 40th birthday in June doesn't change the premium until renewal. A second line for September is a late enrollment, not a duplicate. These go in their own list with the reason, so nobody checks them again.
 

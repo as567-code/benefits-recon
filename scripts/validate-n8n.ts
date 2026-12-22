@@ -33,6 +33,9 @@ export function validate(w: Workflow): string[] {
   }
   const start = w.nodes.filter((n) => n.type.endsWith('.webhook'));
   if (start.length !== 1) bad.push('expected one trigger');
+  for (const n of start) if (!n.parameters.authentication || n.parameters.authentication === 'none') bad.push(`${n.name}: accepts files from anyone`);
+  for (const [key, want] of Object.entries({ saveDataSuccessExecution: 'none', saveDataErrorExecution: 'none', saveExecutionProgress: false, saveManualExecutions: false }))
+    if (w.settings[key] !== want) bad.push(`${key} should be ${want}, so employee data does not stay in n8n's history`);
 
   // Walk every path. The draft step must come after the wait, and through the first (true) output of "Approved?".
   let drafts = 0;

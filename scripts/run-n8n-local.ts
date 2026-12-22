@@ -1,10 +1,12 @@
 /**
  * Runs the workflow in a real n8n, with no account and nothing leaving this machine.
  *   N8N_BIN=/path/to/node_modules/.bin/n8n npm run n8n:run     (or leave N8N_BIN out to use npx, a large download)
- * Two changes are made to a temporary copy: the Slack URL points at a stand-in on localhost, and the Gmail step, which needs a
- * Google login, is swapped for a POST to the same stand-in. Every other node runs as shipped.
+ * Changes made to a temporary copy: the Slack URL points at a stand-in on localhost; the Gmail step, which needs a Google login,
+ * is swapped for a POST to the same stand-in; the trigger gets a throwaway header credential; and errors are kept so they can be
+ * shown here. Every other node runs as shipped.
  */
 import { spawn, spawnSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { createServer } from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
@@ -46,6 +48,11 @@ const settings = w.nodes.find((n) => n.name === 'Settings')!;
 (settings.parameters.assignments as { assignments: { name: string; value: string }[] }).assignments[0].value = `http://127.0.0.1:${MOCK}/slack`;
 const gmail = w.nodes.find((n) => n.name === 'Create Gmail draft')!;
 Object.assign(gmail, { type: 'n8n-nodes-base.httpRequest', typeVersion: 4.2, parameters: { method: 'POST', url: `http://127.0.0.1:${MOCK}/gmail-draft`, sendBody: true, specifyBody: 'json', jsonBody: "={{ JSON.stringify({ to: $('Settings').first().json.insurerEmail, subject: $json.subject, body: $json.body }) }}", options: { response: { response: { responseFormat: 'text' } } } } });
+const HEADER = 'X-Recon-Key';
+const secret = randomUUID();
+Object.assign(w.nodes.find((n) => n.name === 'New files arrive')!, { credentials: { httpHeaderAuth: { id: 'reconheader00001', name: 'Local test header' } } });
+writeFileSync(join(home, 'credentials.json'), JSON.stringify([{ id: 'reconheader00001', name: 'Local test header', type: 'httpHeaderAuth', data: { name: HEADER, value: secret } }]));
+w.settings.saveDataErrorExecution = 'all';
 writeFileSync(join(home, 'workflow.json'), JSON.stringify([w]));
 
 const cli = (...args: string[]) => {
@@ -60,7 +67,7 @@ async function post(): Promise<{ text: string; form: string }> {
   for (const k of ['invoice', 'hr', 'payroll']) body.append(k, new Blob([readFileSync(`${root}examples/${k}.csv`)], { type: 'text/csv' }), `${k}.csv`);
   // n8n answers its health check a moment before it registers webhooks.
   const res = await until('the webhook to be registered', async () => {
-    const r = await fetch(`http://127.0.0.1:${PORT}/webhook/benefits-recon`, { method: 'POST', body });
+    const r = await fetch(`http://127.0.0.1:${PORT}/webhook/benefits-recon`, { method: 'POST', body, headers: { [HEADER]: secret } });
     return r.status === 404 ? null : r;
   });
   if (!res.ok) throw new Error(`webhook answered ${res.status}: ${await res.text()}`);
@@ -99,6 +106,7 @@ const proof: Record<string, unknown> = {};
 let server: ReturnType<typeof spawn> | null = null;
 try {
   proof.n8nVersion = cli('--version').split('\n').pop();
+  cli('import:credentials', `--input=${join(home, 'credentials.json')}`);
   cli('import:workflow', `--input=${join(home, 'workflow.json')}`);
   cli('publish:workflow', `--id=${w.id}`);
   console.log(`n8n ${proof.n8nVersion}: imported and published`);
@@ -111,6 +119,8 @@ try {
   const a = await post();
   proof.slackTitle = a.text.split('\n')[0];
   proof.findingsInSlack = a.text.split('\n').filter((l) => /^\d+\. /.test(l)).length;
+  const stranger = await fetch(`http://127.0.0.1:${PORT}/webhook/benefits-recon`, { method: 'POST', body: new FormData() });
+  proof.filesWithoutTheHeaderAreRefused = stranger.status === 403;
   await (await fetch(a.form)).text();
   await sleep(1500);
   proof.openingTheLinkDoesNothing = inbox.length === 1;
@@ -127,9 +137,9 @@ try {
   const no = await until('the rejection message', () => inbox.find((m) => String(m.body.text).startsWith('Rejected by')));
   await sleep(1500);
   proof.reject = { slackSays: no.body.text, newDrafts: drafts() - before };
-  proof.changedForTheTest = ['Slack webhook URL points at localhost', 'Gmail draft step replaced by a POST to localhost (needs a Google login)'];
+  proof.changedForTheTest = ['Slack webhook URL points at localhost', 'Gmail draft step replaced by a POST to localhost (needs a Google login)', 'trigger given a throwaway header credential', 'error details kept'];
   proof.data = 'synthetic, examples/*.csv';
-  const ok = proof.openingTheLinkDoesNothing && (proof.approve as { leftOutFindingIsAbsent: boolean }).leftOutFindingIsAbsent && (proof.reject as { newDrafts: number }).newDrafts === 0;
+  const ok = proof.openingTheLinkDoesNothing && proof.filesWithoutTheHeaderAreRefused && (proof.approve as { leftOutFindingIsAbsent: boolean }).leftOutFindingIsAbsent && (proof.reject as { newDrafts: number }).newDrafts === 0;
   proof.passed = ok;
   mkdirSync(`${root}results`, { recursive: true });
   writeFileSync(`${root}results/n8n-run.json`, JSON.stringify(proof, null, 2) + '\n');

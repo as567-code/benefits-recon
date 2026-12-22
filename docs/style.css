@@ -86,7 +86,7 @@ nav button[aria-current] { background: var(--pad); color: var(--ink); font-weigh
 .cell input { width: 100%; min-width: 0; border: 1px solid transparent; border-bottom-color: var(--rule); border-radius: 4px; background: transparent; padding: 5px 6px; text-overflow: ellipsis; }
 .cell input:hover { border-color: var(--rule-strong); background: #fff; }
 .cell input:focus { border-color: var(--act); background: #fff; outline: 2px solid var(--act); outline-offset: 0; }
-.cell.hit input { background: var(--mark); border-color: #d9ae3a; font-weight: 600; }
+.cell input.hit { background: var(--mark); border-color: #d9ae3a; font-weight: 600; }
 .cell .none { color: var(--quiet); padding: 5px 6px; }
 .cell .src { display: none; }
 .plans { display: flex; flex-wrap: wrap; gap: 6px; margin: 16px 0 8px; }
@@ -169,6 +169,6 @@ tbody th { background: none; font-weight: 400; }
   .cols .lab { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .cell.hit input { animation: mark .5s ease-out; }
+  .cell input.hit { animation: mark .5s ease-out; }
   @keyframes mark { from { background: #fff; } }
 }

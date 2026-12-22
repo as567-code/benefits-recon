@@ -42,6 +42,8 @@ interface Draft {
   cause?: string;
   extraKey?: string;
   who?: string;
+  /** HR rows shown for context only. */
+  contextRows?: number[];
 }
 
 const list = (items: string[]) => (items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`);
@@ -238,7 +240,7 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
           why: `HR shows cover from ${prettyDate(e.w.start)}, but the invoice has no line for it. Claims could be refused until this is fixed.`,
           detail: `${L}: ${known ? `${usd(cents(full.total * share))} not billed` : 'not billed'}${paying > 0 ? `, and payroll is already taking ${usd(paying)} for it` : ''}.`,
           line: `${L}, ${tierName(e.e.tier)}, effective ${prettyDate(e.w.start)}: not on the invoice.`,
-          highlight: { hr: ['tier', 'coverageStart', 'status'], payroll: paying > 0 ? ['amount'] : [] },
+          highlight: {},
         });
       } else if (found && share === 0 && found.w.start > lastDay(month)) {
         cleared.push({ kind: 'future-start', person: person.display, what: `Enrolled in ${L.toLowerCase()} but not on the invoice`, why: `Cover starts ${prettyDate(found.w.start)}, after this invoice.`, evidence: refs('hr', [found.e.row]) });
@@ -286,7 +288,7 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
             owner: 'insurer', ownerReason: 'Both lines are on the insurer\'s invoice.',
             why: `${person.display} has ${current.length} ${L.toLowerCase()} lines for ${prettyMonth(month)}${subs.length > 1 ? ', under different member IDs' : ''}. HR shows one enrollment.`,
             line: `${L}: billed ${current.length} times for ${prettyMonth(month)}. Please remove the extra ${usd(amount)}.`,
-            highlight: { invoice: ['name', 'subscriberId', 'amount'] },
+            highlight: { invoice: ['subscriberId', 'amount'] },
           });
         }
         compareLine(person, b, plan, e, main, target, full, share, deductions, pay.length > 0, base);
@@ -354,7 +356,7 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
       invoiceRows: [main.row], owner: 'insurer', ownerReason: 'The charge does not match the rate sheet.',
       why: `Billed ${usd(main.amount)}; the rate sheet gives ${usd(target)}.${reason.text ? ` ${reason.text}` : ''}`,
       line: `${L}: billed ${usd(main.amount)}, our rate sheet gives ${usd(target)}.${reason.text ? ` ${reason.text}` : ''} Please correct the rate and adjust the difference of ${usd(diff)}.`,
-      highlight: { invoice: ['amount', 'dob'], hr: plan.rating === 'age' ? ['dob', 'tier'] : ['tier'] }, cause: reason.cause,
+      highlight: { invoice: ['amount'] }, cause: reason.cause,
     });
   }
 
@@ -487,7 +489,7 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
         why: `Enrolled (${tierName(found!.e.tier)}), but nothing was taken from pay${pay.length ? '' : '. They are not in the payroll file at all'}.`,
         detail: `${L}: their share is ${usd(amount)} for ${prettyMonth(month)}.`,
         line: `${L}, ${tierName(found!.e.tier)}: no deduction in ${prettyMonth(month)}. Expected ${each === null ? 'the employee share' : `${usd(each)} per paycheck`}${recent ? ` from ${prettyDate(found!.w.start)}` : ''}. Please add it, and agree any catch-up with the employee first.`,
-        highlight: { hr: ['tier', 'coverageStart'], payroll: [] },
+        highlight: {},
       });
       return;
     }
@@ -523,7 +525,7 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
       owner: 'payroll', ownerReason: 'The HR enrollment and rate sheet give a different amount.',
       why: `Payroll took ${usd(taken)} for ${L.toLowerCase()}; ${tierName(found!.e.tier)} should be ${usd(due)}.${cause ? ` ${cause}` : ''}`,
       line: `${L}, ${tierName(found!.e.tier)}: ${usd(taken)} deducted in ${prettyMonth(month)}; it should be ${usd(due)} (${usd(each)} per paycheck).${cause ? ` ${cause}` : ''} Please correct it${diff > 0 ? ' and refund the difference if you agree' : ''}.`,
-      highlight: { payroll: ['amount'], hr: ['tier'] },
+      highlight: { payroll: ['amount'] },
     });
   }
 
@@ -555,11 +557,12 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
           type: 'dependent_over_age', person, sub: subs[0] ?? null, pay: pay[0] ?? null, benefit: b, amount, direction: amount ? 'overbilled' : 'none', recurring: true,
           duration: { months: monthsBetween(since, month) + 1, since, basis: 'end of cover at the age limit' },
           owner: 'hr', ownerReason: 'HR has to confirm the dependent\'s status before anyone ends their cover.',
-          why: `${display(d.name)} turned ${limit} on ${prettyDate(turned)}. The plan's cover for children ended ${prettyDate(ends)}, so claims could be refused.`,
+          why: `${display(d.name)} turned ${limit} in ${prettyMonth(monthOf(turned))}. The plan's cover for children ended ${prettyDate(ends)}, so claims could be refused.`,
           detail: `${label(b)}: ${amount ? `${usd(amount)} a month for them` : 'no change in premium, because the rest of the family keeps the tier'}.`,
-          line: `${label(b)}: ${display(d.name)} (child) turned ${limit} on ${prettyDate(turned)}. The plan covers children until ${prettyDate(ends)}.`,
-          invoiceRows: subs.flatMap((x) => x.lines.filter((l) => l.benefit === b && l.month === month).map((l) => l.row)), hrRows: [found.e.row, d.row], payRows: [],
-          highlight: { hr: ['dob', 'relationship'], invoice: ['tier'] }, extraKey: display(d.name), who: display(d.name),
+          line: `${label(b)}: ${display(d.name)} (child) turned ${limit} in ${prettyMonth(monthOf(turned))}. The plan covers children until ${prettyDate(ends)}.`,
+          invoiceRows: subs.flatMap((x) => x.lines.filter((l) => l.benefit === b && l.month === month).map((l) => l.row)), hrRows: [found.e.row, d.row], contextRows: [found.e.row],
+          payRows: pay.flatMap((x) => x.lines.filter((l) => l.benefit === b).map((l) => l.row)),
+          highlight: { hr: ['dob'] }, extraKey: display(d.name), who: display(d.name),
         });
       }
     }
@@ -641,9 +644,12 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
     const pick = (f: FileKind, get: (d: Draft) => number[]) => {
       const seen = new Map<number, Benefit>();
       for (const d of ds) for (const r of get(d)) if (!seen.has(r)) seen.set(r, d.benefit);
-      const rows = [...seen].sort((a, b) => a[0] - b[0]).map(([row, benefit]) => ({ file: f, row, benefit }));
+      const rows = [...seen].sort((a, b) => a[0] - b[0]).map(([row, benefit]) => ({ file: f, row, benefit, ...(f === 'hr' && ds.some((d) => d.contextRows?.includes(row)) ? { context: true } : {}) }));
       const highlight = [...new Set(ds.flatMap((d) => d.highlight[f] ?? []))];
-      const absent = { invoice: 'No line on this invoice', hr: 'Nobody in the HR file fits this name', payroll: ds[0].pay ? 'No deduction for this plan' : 'Not in the payroll file' }[f];
+      // With no HR record there is nothing to look the person up by, so do not claim they are absent.
+      const unknown = !ds[0].person && 'Not looked up, as HR has no record';
+      const waiting = (set: Set<string>) => !!ds[0].person && set.has(ds[0].person.key) && 'Waits on a "same person?" question';
+      const absent = { invoice: unknown || waiting(waitingInvoice) || 'No line on this invoice', hr: 'Nobody in the HR file fits this name', payroll: unknown || waiting(waitingPayroll) || (ds[0].pay ? 'No deduction for this plan' : 'Not in the payroll file') }[f];
       return { file: f, rows, highlight, ...(rows.length ? {} : { absent }) };
     };
     return [pick('invoice', (d) => d.invoiceRows), pick('hr', (d) => d.hrRows), pick('payroll', (d) => d.payRows)];
@@ -724,8 +730,8 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
       id: q.id, file, recordName: q.record.display, hrName: q.best.hr.display, hrKey: q.best.hr.key, score: Math.round(q.best.score), reasons: q.best.reasons,
       held: sum(rows.map((l) => Math.abs(l.amount))),
       evidence: [
-        { file, rows: refs(file, rows.map((l) => l.row)), highlight: ['name', 'firstName', 'lastName', 'employeeId', 'dob'] },
-        { file: 'hr', rows: refs('hr', [hrRow]), highlight: ['name', 'firstName', 'lastName', 'employeeId', 'dob'] },
+        { file, rows: refs(file, rows.map((l) => l.row)), highlight: ['name', 'firstName', 'lastName'] },
+        { file: 'hr', rows: refs('hr', [hrRow]), highlight: ['name', 'firstName', 'lastName'] },
       ],
     };
   }

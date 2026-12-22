@@ -173,6 +173,8 @@ test('dependents past 26: covered through the birthday month, then flagged, unle
   const past = only(check(files('2000-08-03')).findings);
   assert.deepEqual([past.type, past.amount, past.duration.months, past.owner], ['dependent_over_age', 30, 2, 'hr']);
   assert.match(past.message.body, /before anything is cancelled/);
+  assert.deepEqual(past.evidence.map((e) => e.rows.map((r) => [r.row, !!r.context])), [[[0, false]], [[0, true], [1, false]], [[0, false], [1, false]]], 'only the child is marked, and the deduction is shown');
+  assert.match(past.why, /turned 26 in August 2026/, 'the month, not the full birthday');
   assert.equal(only(check(files('2000-08-03', 'Y')).cleared).kind, 'disabled');
   assert.deepEqual(check(files('2000-08-03'), settings({ dependentAgeLimit: 30 })).findings, []);
   assert.deepEqual(check(files('2000-08-03'), settings({ dependentEndRule: 'end-of-year' })).findings, []);

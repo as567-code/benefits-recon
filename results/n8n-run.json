@@ -2,6 +2,7 @@
   "n8nVersion": "2.50.18",
   "slackTitle": "Ironbark Analytics, October 2026: $4,552.04 does not match",
   "findingsInSlack": 10,
+  "filesWithoutTheHeaderAreRefused": true,
   "openingTheLinkDoesNothing": true,
   "approve": {
     "draftSubject": "Ironbark Analytics: 5 corrections for October 2026",
@@ -14,7 +15,9 @@
   },
   "changedForTheTest": [
     "Slack webhook URL points at localhost",
-    "Gmail draft step replaced by a POST to localhost (needs a Google login)"
+    "Gmail draft step replaced by a POST to localhost (needs a Google login)",
+    "trigger given a throwaway header credential",
+    "error details kept"
   ],
   "data": "synthetic, examples/*.csv",
   "passed": true

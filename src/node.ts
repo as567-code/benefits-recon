@@ -29,7 +29,7 @@ export function checkTexts(texts: Record<FileKind, string>, given: Partial<Setti
   return result;
 }
 
-export function describe(r: CheckResult): string {
+export function describe(r: CheckResult, idOf: (id: string) => string = (id) => id): string {
   const s = r.settings;
   const out = [
     `${s.client}, ${prettyMonth(s.invoiceMonth)}`,
@@ -42,7 +42,7 @@ export function describe(r: CheckResult): string {
   });
   if (r.questions.length) {
     out.push('', 'Needs a person: are these the same?');
-    for (const q of r.questions) out.push(`  - "${q.recordName}" (${q.file}) and "${q.hrName}" (HR), score ${q.score}, ${usd(q.held)} waiting. ${q.reasons.join('. ')}.`, `    id: ${q.id}`);
+    for (const q of r.questions) out.push(`  - "${q.recordName}" (${q.file}) and "${q.hrName}" (HR), score ${q.score}, ${usd(q.held)} waiting. ${q.reasons.join('. ')}.`, `    id: ${idOf(q.id)}`);
   }
   if (r.cleared.length) {
     out.push('', `Looked wrong but is right (${r.cleared.length}):`);

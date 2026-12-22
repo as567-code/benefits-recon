@@ -23,6 +23,8 @@ export interface RowRef {
   file: FileKind;
   row: number; // index into table.rows
   benefit?: Benefit;
+  /** Shown for context; the marks in `Evidence.highlight` do not apply to this row. */
+  context?: boolean;
 }
 
 export interface PlanSettings {

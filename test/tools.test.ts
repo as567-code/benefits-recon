@@ -46,6 +46,28 @@ test('MCP: a client can list the tools, run the check, and draft only from appro
   }
 });
 
+test('MCP: no birthday leaks when files have no employee IDs, and answers still find their question', async () => {
+  const client = new Client({ name: 'test', version: '1.0.0' });
+  await client.connect(new StdioClientTransport({ command: process.execPath, args: [`${root}src/mcp/server.ts`] }));
+  try {
+    const files = {
+      hr: 'Name,DOB,Relationship,Status,Plan,Tier,Coverage Start\nRobert Okafor,1981-03-09,Employee,Active,Dental,EC,2026-01-01\nKid Okafor,2000-02-17,Child,,Dental,,\n',
+      invoice: 'Name,Plan,Tier,Coverage Month,Premium\nBob Okafor,Dental,EC,2026-10,70.00\n',
+      payroll: 'Name,Pay Date,Deduction,Employee Amount\nRobert Okafor,2026-10-15,Dental,5.00\n',
+    };
+    type Data = { questions: { id: string }[]; findings: { type: string }[] };
+    const first = await client.callTool({ name: 'check_benefits_files', arguments: files });
+    for (const birthday of ['1981-03-09', '9 Mar 1981', '2000-02-17', '17 Feb']) assert.ok(!JSON.stringify(first).includes(birthday), birthday);
+    const data = first.structuredContent as Data;
+    assert.ok(data.findings.some((f) => f.type === 'dependent_over_age'));
+    assert.match(data.questions[0].id, /^[0-9a-f]{16}$/);
+    const second = await client.callTool({ name: 'check_benefits_files', arguments: { ...files, decisions: [{ id: data.questions[0].id, same: true }] } });
+    assert.equal((second.structuredContent as Data).questions.length, 0);
+  } finally {
+    await client.close();
+  }
+});
+
 test('command line: prints the findings, a draft, and a useful error', () => {
   const run = (...a: string[]) => execFileSync(process.execPath, [`${root}src/cli.ts`, ...a], { encoding: 'utf8', stdio: 'pipe' });
   const files = [example.invoice, example.hr, example.payroll, '--settings', `${root}examples/settings.json`];
@@ -83,6 +105,9 @@ test('n8n: both code steps run under the sandbox limits, and leaving a finding o
   assert.ok(all.body.includes(text) && !fewer.body.includes(text));
   assert.deepEqual([all.insurerCount - fewer.insurerCount, fewer.leftOut], [1, 1]);
   assert.match(all.internal, /For Payroll/);
+  assert.equal(check.summary.split('\n').length, check.items.length, 'everything that can be approved is listed');
+  const rude = await run('Write the messages', { Decision: 'Approve', 'Your name': '<!channel>' }, { 'Run the check': check });
+  assert.equal(rude.approvedBy, '&lt;!channel&gt;');
 });
 
 test('n8n: the validator catches a way round the approval, a send step and a broken link', () => {
@@ -95,6 +120,12 @@ test('n8n: the validator catches a way round the approval, a send step and a bro
   const send = workflow();
   Object.assign(send.nodes.find((n) => n.name === 'Create Gmail draft')!.parameters, { resource: 'message', operation: 'send' });
   assert.ok(validate(send).some((b) => /only create drafts/.test(b)));
+  const unlocked = workflow();
+  unlocked.nodes.find((n) => n.name === 'New files arrive')!.parameters.authentication = 'none';
+  assert.ok(validate(unlocked).some((b) => /accepts files from anyone/.test(b)));
+  const keeps = workflow();
+  keeps.settings.saveDataErrorExecution = 'all';
+  assert.ok(validate(keeps).some((b) => /history/.test(b)));
   const broken = workflow();
   broken.connections.Settings.main[0][0].node = 'Nowhere';
   assert.ok(validate(broken).some((b) => /missing node/.test(b)));
