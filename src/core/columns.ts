@@ -31,9 +31,9 @@ export const FIELDS: Record<FileKind, Field[]> = {
     { key: 'subscriberId', label: 'Member ID', shape: 'text', names: ['subscriber id', 'member id', 'certificate', 'cert no', 'cert', 'certificate number', 'policy id', 'contract no', 'contract', 'subscriber no', 'insured id', 'enrollee id'] },
     { key: 'dob', label: 'Date of birth', shape: 'date', names: ['dob', 'birth date', 'date of birth', 'birthdate', 'd o b'] },
     { key: 'plan', label: 'Plan', shape: 'text', required: true, names: ['plan', 'plan name', 'product', 'coverage', 'line of coverage', 'benefit', 'benefit plan', 'coverage type', 'product description', 'line of business', 'lob'] },
-    { key: 'tier', label: 'Coverage tier', shape: 'tier', names: ['tier', 'coverage tier', 'coverage level', 'level', 'rate tier', 'contract type', 'family status', 'cov level', 'enrollment tier', 'who is covered'] },
+    { key: 'tier', label: 'Coverage tier', shape: 'tier', names: ['tier', 'coverage tier', 'coverage level', 'level', 'rate tier', 'contract type', 'family status', 'cov level', 'enrollment tier', 'who is covered', 'lvl', 'cov lvl'] },
     { key: 'month', label: 'Coverage month', shape: 'month', names: ['coverage month', 'coverage period', 'period', 'month', 'bill period', 'billing period', 'cov period', 'cov month', 'service month', 'due month', 'effective month'] },
-    { key: 'amount', label: 'Premium', shape: 'money', required: true, names: ['premium', 'amount', 'total premium', 'monthly premium', 'charge', 'total', 'premium amount', 'amount due', 'billed amount', 'billed', 'rate', 'current premium', 'premium due'] },
+    { key: 'amount', label: 'Premium', shape: 'money', required: true, names: ['premium', 'amount', 'total premium', 'monthly premium', 'charge', 'total', 'premium amount', 'amount due', 'billed amount', 'billed', 'rate', 'current premium', 'premium due', 'prem amt', 'premium amt', 'prem'] },
     { key: 'lineType', label: 'Line type', shape: 'text', names: ['type', 'line type', 'transaction', 'transaction type', 'activity', 'adjustment', 'adj reason', 'adjustment reason', 'reason', 'description', 'charge type'] },
   ],
   hr: [
@@ -133,7 +133,36 @@ export function guessMapping(table: Table, kind: FileKind): Mapping {
     map[o.key] = o.col;
     used.add(o.col);
   }
+  // An unknown header can still be recognised by what is under it, if exactly one spare column fits.
+  for (const [key, fits] of [
+    ['tier', (v: string) => parseTier(v) !== null],
+    ['amount', (v: string) => /[$.]\d/.test(v) && parseMoney(v) !== null],
+  ] as const) {
+    if (key in map || !FIELDS[kind].some((f) => f.key === key)) continue;
+    const spare = table.headers.map((_, i) => i).filter((i) => {
+      if (used.has(i)) return false;
+      const filled = sample.map((r) => r[i] ?? '').filter(Boolean);
+      return filled.length > 0 && filled.filter(fits).length / filled.length >= (key === 'tier' ? 0.9 : 0.5);
+    });
+    if (spare.length === 1) {
+      map[key] = spare[0];
+      used.add(spare[0]);
+    }
+  }
   return map;
+}
+
+/** Checks that cannot run because a column is missing. Said out loud, so a clean result is never mistaken for a full one. */
+export function skippedChecks(mapping: Record<FileKind, Mapping>): string[] {
+  const has = (k: FileKind, f: string) => f in mapping[k];
+  return [
+    !has('invoice', 'tier') && 'The invoice has no coverage tier column, so wrong tiers were not checked.',
+    !has('hr', 'tier') && 'The HR list has no coverage tier column, so tiers, prices and deductions were not checked.',
+    !has('invoice', 'month') && 'The invoice has no coverage month column, so every line was read as this month and past-month charges cannot be told apart.',
+    !has('hr', 'status') && !has('hr', 'termDate') && !has('hr', 'coverageEnd') && 'The HR list has no status or end dates, so people who left cannot be found.',
+    !has('hr', 'relationship') && 'The HR list has no relationship column, so dependents were not checked for age, and any listed there were read as employees.',
+    has('hr', 'relationship') && !has('hr', 'dob') && 'The HR list has no dates of birth, so age limits and age-based prices were not checked.',
+  ].filter((x): x is string => !!x);
 }
 
 /** Fields that must be mapped before the file can be checked. */

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>benefits-recon: the monthly benefits invoice check</title>
+<meta name="description" content="Compares an insurer's invoice with the HR enrollment list and payroll deductions, finds what does not match, and drafts the fix for a person to approve. Runs in your browser.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to the check</a>
+<header class="top">
+  <div class="brand">
+    <strong>benefits-recon</strong>
+    <span>Checks an insurer's invoice against HR and payroll, and drafts the fixes.</span>
+  </div>
+  <nav aria-label="Sections" id="nav"></nav>
+</header>
+<main id="main" tabindex="-1">
+  <noscript><p class="pad">This page does its work in your browser, so it needs JavaScript. The same check runs from the command line; see the repository.</p></noscript>
+</main>
+<p id="live" class="sr" role="status" aria-live="polite"></p>
+<footer class="foot">
+  <p><strong>No file leaves this page.</strong> Everything runs in your browser, and the page's security policy blocks it from making any network request. Close the tab and it is gone.</p>
+  <p>Independent project by Aditya Swaroop, not affiliated with Spine or any insurer, HR or payroll company. The rules are settings with stated defaults, not legal advice. <a href="https://github.com/as567-code/benefits-recon">Code and method</a></p>
+</footer>
+<script src="app.js"></script>
+</body>
+</html>

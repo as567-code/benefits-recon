@@ -1,0 +1,21 @@
+{
+  "n8nVersion": "2.50.18",
+  "slackTitle": "Ironbark Analytics, October 2026: $4,552.04 does not match",
+  "findingsInSlack": 10,
+  "openingTheLinkDoesNothing": true,
+  "approve": {
+    "draftSubject": "Ironbark Analytics: 5 corrections for October 2026",
+    "leftOutFindingIsAbsent": true,
+    "slackSays": "Approved by Test Reviewer. The insurer email is in Gmail drafts, not sent."
+  },
+  "reject": {
+    "slackSays": "Rejected by Test Reviewer. Nothing was drafted.",
+    "newDrafts": 0
+  },
+  "changedForTheTest": [
+    "Slack webhook URL points at localhost",
+    "Gmail draft step replaced by a POST to localhost (needs a Google login)"
+  ],
+  "data": "synthetic, examples/*.csv",
+  "passed": true
+}

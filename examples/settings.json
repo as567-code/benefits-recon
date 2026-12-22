@@ -1,0 +1,84 @@
+{
+  "client": "Ironbark Analytics",
+  "insurer": "Meridian Mutual",
+  "invoiceMonth": "2026-10",
+  "planYearStart": "2026-01-01",
+  "coverageStartRule": "first-of-next-month",
+  "coverageEndRule": "end-of-month",
+  "partialMonthBilling": "full-month",
+  "ageRule": "plan-year-start",
+  "maxChildrenCharged": 3,
+  "childRateAge": 21,
+  "dependentAgeLimit": 26,
+  "dependentEndRule": "end-of-birthday-month",
+  "deductionsPerYear": 24,
+  "retroCreditMonths": 2,
+  "tolerance": 0.05,
+  "plans": [
+    {
+      "id": "medical",
+      "label": "Medical",
+      "aliases": [
+        "med",
+        "ppo",
+        "medical ppo"
+      ],
+      "rating": "age",
+      "ageBase": 405.66,
+      "previousAgeBase": 390.06,
+      "employeeShare": {
+        "employee": 0,
+        "dependents": 0.75
+      }
+    },
+    {
+      "id": "dental",
+      "label": "Dental",
+      "aliases": [
+        "den",
+        "dental ppo"
+      ],
+      "rating": "composite",
+      "rates": {
+        "EE": 47.36,
+        "ES": 99.46,
+        "EC": 87.62,
+        "FAM": 139.71
+      },
+      "previousRates": {
+        "EE": 45.1,
+        "ES": 94.72,
+        "EC": 83.44,
+        "FAM": 133.06
+      },
+      "employeeShare": {
+        "employee": 0.25,
+        "dependents": 0.6
+      }
+    },
+    {
+      "id": "vision",
+      "label": "Vision",
+      "aliases": [
+        "vis"
+      ],
+      "rating": "composite",
+      "rates": {
+        "EE": 6.06,
+        "ES": 12.73,
+        "EC": 11.21,
+        "FAM": 17.88
+      },
+      "previousRates": {
+        "EE": 5.83,
+        "ES": 12.24,
+        "EC": 10.78,
+        "FAM": 17.19
+      },
+      "employeeShare": {
+        "employee": 0.5,
+        "dependents": 1
+      }
+    }
+  ]
+}

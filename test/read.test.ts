@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { parseCsv, toCsv } from '../src/core/csv.ts';
-import { missingFields, readFile } from '../src/core/columns.ts';
+import { missingFields, readFile, skippedChecks } from '../src/core/columns.ts';
 import { identifyPlan } from '../src/core/people.ts';
 import { ageOn, isDayFirst, normaliseId, parseDate, parseMoney, parseMonth, parseTier } from '../src/core/values.ts';
 
@@ -56,6 +56,15 @@ test('columns are matched by header and by content', () => {
   assert.equal(h('termDate'), 'End Date');
   assert.equal(h('coverageStart'), 'Effective Date');
   assert.equal(h('coverageEnd'), 'Benefit End Date');
+});
+
+test('an unknown header is recognised by its content, or the check says what it skipped', () => {
+  const rows = 'Bob Lee,Dental,EE,Oct 2026,40.00\nAna Diaz,Dental,Family,Oct 2026,$120.00\n';
+  const f = readFile(`Insured,Coverage Desc,Lv,Bill Month,Chg\n${rows}`, 'invoice');
+  assert.deepEqual([f.mapping.tier, f.mapping.amount], [2, 4]);
+  const hr = readFile('ID,Employee,Plan\n1,Bob Lee,Dental\n', 'hr');
+  const notes = skippedChecks({ invoice: { name: 0, plan: 1, amount: 2 }, hr: hr.mapping, payroll: {} }).join(' ');
+  for (const say of [/wrong tiers were not checked/, /people who left cannot be found/, /no relationship column/, /no coverage month/]) assert.match(notes, say);
 });
 
 test('Social Security and bank columns are dropped before anything reads them', () => {

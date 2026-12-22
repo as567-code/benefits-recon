@@ -1,10 +1,10 @@
-import { DEFAULTS } from './settings.ts';
+import { DEFAULTS, clone } from './settings.ts';
 import type { FileInput, FileKind, Settings } from './types.ts';
 import { isDayFirst, parseMonth } from './values.ts';
 
 /** Starting settings for files that come without any: the invoice month is read, everything else is a default. */
 export function guessSettings(files: Record<FileKind, FileInput>, given: Partial<Settings> = {}): Settings {
-  const s: Settings = { ...structuredClone(DEFAULTS), ...given };
+  const s: Settings = { ...clone(DEFAULTS), ...given };
   if (!s.invoiceMonth) {
     const months = (kind: FileKind, field: string) => {
       const { table, mapping } = files[kind];

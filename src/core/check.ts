@@ -1,3 +1,5 @@
+import { skippedChecks } from './columns.ts';
+import { clone } from './settings.ts';
 import { matchPeople, questionId } from './match.ts';
 import { wrap } from './messages.ts';
 import { compareFirst, compareLast } from './names.ts';
@@ -24,13 +26,18 @@ interface Draft {
   duration: Duration;
   owner: Owner;
   ownerReason: string;
+  /** Shared by every plan in the finding. */
   why: string;
+  /** What is particular to this plan. */
+  detail?: string;
   /** One line for the message: what is wrong for this plan. */
   line: string;
   invoiceRows: number[];
   hrRows: number[];
   payRows: number[];
   highlight: Partial<Record<FileKind, string[]>>;
+  /** The right amount for this plan, and the file it belongs in. */
+  expected?: { file: 'invoice' | 'payroll'; amount: number };
   /** Marks errors that share one cause, so a plan-wide problem becomes one finding. */
   cause?: string;
   extraKey?: string;
@@ -41,7 +48,7 @@ const list = (items: string[]) => (items.length < 2 ? items.join('') : `${items.
 const sum = (n: number[]) => cents(n.reduce((a, b) => a + b, 0));
 
 export function runCheck(files: Record<FileKind, FileInput>, given: Settings, decisions: Decision[] = []): CheckResult {
-  const s: Settings = structuredClone(given);
+  const s: Settings = clone(given);
   const month = s.invoiceMonth;
   if (parseMonth(month) !== month) throw new Error(`Invoice month must look like 2026-10, not "${month}".`);
   if (parseDate(s.planYearStart) !== s.planYearStart) throw new Error(`Plan year start must look like 2026-01-01, not "${s.planYearStart}".`);
@@ -50,7 +57,7 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
   const hr = readHr(files.hr, s);
   const invoice = readInvoice(files.invoice, s);
   const payroll = readPayroll(files.payroll, s);
-  const notChecked = [...hr.problems, ...invoice.problems, ...payroll.problems];
+  const notChecked = [...skippedChecks({ invoice: files.invoice.mapping, hr: files.hr.mapping, payroll: files.payroll.mapping }), ...hr.problems, ...invoice.problems, ...payroll.problems];
 
   const bills = matchPeople('invoice', invoice.subscribers, hr.people, s, decisions);
   const pays = matchPeople('payroll', payroll.people, hr.people, s, decisions);
@@ -97,6 +104,7 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
     cleared.push({ kind: 'three-paydays', person: 'Everyone', what: `Deductions add up to more than a month's share`, why: `${prettyMonth(month)} has three paydays. With 26 deductions a year, each one is 12/26 of the monthly share, so a three-payday month is higher.`, evidence: [] });
 
   const findings = combine();
+  const tidy = mergeCleared(cleared);
   for (const [what, who] of skipped) notChecked.push(`${what} (${who.size} ${who.size === 1 ? 'person' : 'people'}).`);
 
   const questions: MatchQuestion[] = [
@@ -107,7 +115,7 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
   const byDirection: Record<Direction, number> = { overbilled: 0, underbilled: 0, uncollected: 0, overcollected: 0, none: 0 };
   for (const f of findings) byDirection[f.direction] = cents(byDirection[f.direction] + f.amount);
   return {
-    settings: s, findings, questions, cleared, notChecked,
+    settings: s, findings, questions, cleared: tidy, notChecked,
     links: [
       ...invoice.subscribers.filter((x) => bills.links.has(x.key)).map((x) => ({ file: 'invoice' as const, record: x.display, hrKey: bills.links.get(x.key)!.hr.key, hrName: bills.links.get(x.key)!.hr.display, score: bills.links.get(x.key)!.info.score, rows: x.lines.map((l) => l.row) })),
       ...payroll.people.filter((x) => pays.links.has(x.key)).map((x) => ({ file: 'payroll' as const, record: x.display, hrKey: pays.links.get(x.key)!.hr.key, hrName: pays.links.get(x.key)!.hr.display, score: pays.links.get(x.key)!.info.score, rows: x.lines.map((l) => l.row) })),
@@ -224,10 +232,11 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
         const months = recent ? monthRange(start, month).filter((m) => !recharged.has(m)).length : 1;
         const paying = sum(deductions.map((d) => d.amount));
         drafts.push({
-          ...base, type: 'missing_from_invoice', amount: known ? cents(full.total * share) : 0, direction: 'underbilled', recurring: true,
+          ...base, type: 'missing_from_invoice', ...(known ? { expected: { file: 'invoice' as const, amount: cents(full.total * share) } } : {}), amount: known ? cents(full.total * share) : 0, direction: 'underbilled', recurring: true,
           duration: recent ? { months, since: start, basis: 'coverage start in HR' } : { months: 1, since: null, basis: 'earlier invoices are not in these files' },
           owner: 'insurer', ownerReason: 'HR shows an active enrollment, so the insurer needs to confirm it has one too.',
-          why: `HR shows ${L.toLowerCase()} cover from ${prettyDate(e.w.start)}, but the invoice has no line for it. Claims could be refused until this is fixed.${paying > 0 ? ` Payroll is already taking ${usd(paying)} a month for it.` : ''}`,
+          why: `HR shows cover from ${prettyDate(e.w.start)}, but the invoice has no line for it. Claims could be refused until this is fixed.`,
+          detail: `${L}: ${known ? `${usd(cents(full.total * share))} not billed` : 'not billed'}${paying > 0 ? `, and payroll is already taking ${usd(paying)} for it` : ''}.`,
           line: `${L}, ${tierName(e.e.tier)}, effective ${prettyDate(e.w.start)}: not on the invoice.`,
           highlight: { hr: ['tier', 'coverageStart', 'status'], payroll: paying > 0 ? ['amount'] : [] },
         });
@@ -252,11 +261,12 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
           duration: ended ? { months: Math.max(1, paid.length), since: paid[0] ?? month, basis: 'coverage end in HR' } : { months: 1, since: null, basis: 'HR gives no end date' },
           owner: found?.w.endUnknown ? 'hr' : 'insurer',
           ownerReason: found?.w.endUnknown ? 'HR has them as having left, with no date. The insurer will need one.' : left ? 'The insurer has to end the coverage and credit the premium.' : 'HR shows no cover for this month, so the insurer has to correct the bill.',
+          detail: `${L}: billed ${usd(billedTotal)} for ${prettyMonth(month)}.`,
           why: left
-            ? `${person.termDate ? `Last day of work was ${prettyDate(person.termDate)}` : 'HR shows they have left'}${ended ? ` and ${L.toLowerCase()} cover ended ${prettyDate(ended)}` : ''}, but the insurer billed ${usd(billedTotal)} for ${prettyMonth(month)}.${paid.length > cap ? ` Insurers often credit only the last ${s.retroCreditMonths} months, so older months may be lost.` : ''}`
-            : early ? `HR shows ${L.toLowerCase()} cover starting ${prettyDate(found!.w.start)}. It should not be billed for ${prettyMonth(month)}.`
-            : ended ? `HR shows ${L.toLowerCase()} cover ended ${prettyDate(ended)} while they are still employed.`
-            : `HR shows no ${L.toLowerCase()} enrollment${person.waived.has(b) ? ' (they waived it)' : ''}, but the insurer billed ${usd(billedTotal)}.`,
+            ? `${person.termDate ? `Last day of work was ${prettyDate(person.termDate)}` : 'HR shows they have left'}${ended ? ` and cover ended ${prettyDate(ended)}` : ' but gives no date'}.${paid.length > cap ? ` Insurers often credit only the last ${s.retroCreditMonths} months, so older months may be lost.` : ''}`
+            : early ? `HR shows cover starting ${prettyDate(found!.w.start)}, so nothing is owed for ${prettyMonth(month)}.`
+            : ended ? `HR shows cover ended ${prettyDate(ended)} while they are still employed.`
+            : `HR shows no ${L.toLowerCase()} enrollment${person.waived.has(b) ? ' (they waived it)' : ''}.`,
           line: left
             ? `${L}: billed ${usd(billedTotal)}. ${ended ? `Coverage ended ${prettyDate(ended)}` : 'Coverage has ended'}. Please end the coverage and credit the premium billed after that date.`
             : early ? `${L}: billed ${usd(billedTotal)}. Coverage starts ${prettyDate(found!.w.start)}. Please remove the ${prettyMonth(month)} charge.`
@@ -295,7 +305,7 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
     const L = label(b);
     const changed = x.w.start > s.planYearStart && person.hireDate !== null && monthsBetween(monthOf(person.hireDate), monthOf(x.w.start)) > 3;
     const since: Duration = changed && monthsBetween(monthOf(x.w.start), month) >= 0
-      ? { months: monthsBetween(monthOf(x.w.start), month) + 1, since: monthOf(x.w.start), basis: 'date of the last change in HR' }
+      ? { months: monthsBetween(monthOf(x.w.start), month) + 1, since: monthOf(x.w.start), basis: 'last change in HR' }
       : { months: 1, since: null, basis: 'earlier invoices are not in these files' };
 
     if (main.tier && x.e.tier && main.tier !== x.e.tier) {
@@ -307,14 +317,15 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
       // Two files against one: if payroll agrees with the invoice, the HR record is the likely one to be out of date.
       const hrIsOdd = each !== null && hrEach !== null && billEach !== null && near(each, billEach) && !near(each, hrEach);
       drafts.push({
-        ...base, type: 'wrong_tier', amount: Math.abs(diff), direction: diff >= 0 ? 'overbilled' : 'underbilled', recurring: true, duration: since,
+        ...base, type: 'wrong_tier', ...(target === null ? {} : { expected: { file: 'invoice' as const, amount: target } }), amount: Math.abs(diff), direction: diff >= 0 ? 'overbilled' : 'underbilled', recurring: true, duration: since,
         invoiceRows: [main.row], owner: hrIsOdd ? 'hr' : 'insurer',
         ownerReason: hrIsOdd ? 'The invoice and payroll agree with each other, so the HR record is the likely one to be out of date.' : each !== null && hrEach !== null && near(each, hrEach) ? 'HR and payroll agree with each other, so the invoice is the likely one to be wrong.' : 'The HR enrollment is the record of what was chosen.',
-        why: `Billed as ${TIER_LABEL[main.tier]} (${usd(main.amount)}) but HR has ${TIER_LABEL[x.e.tier]}${target !== null ? ` (${usd(target)})` : ''}.${diff < 0 ? ' Dependents may not be covered at the insurer.' : ''}`,
+        why: `Billed as ${TIER_LABEL[main.tier]}, but HR has ${TIER_LABEL[x.e.tier]}.${diff < 0 ? ' Dependents may not be covered at the insurer.' : ''}`,
+        detail: `${L}: billed ${usd(main.amount)}${target !== null ? `, should be ${usd(target)}` : ''}.`,
         line: hrIsOdd
           ? `${L}: HR has ${TIER_LABEL[x.e.tier]}, but the invoice and the payroll deduction are both for ${TIER_LABEL[main.tier]}. Which one is right? If it is the invoice, please update the HR record.`
           : `${L}: billed as ${TIER_LABEL[main.tier]} at ${usd(main.amount)}. Our records show ${TIER_LABEL[x.e.tier]}${changed ? ` from ${prettyDate(x.w.start)}` : ''}${target !== null ? ` at ${usd(target)}` : ''}. Please correct the tier and adjust the difference.`,
-        highlight: { invoice: ['tier', 'amount'], hr: ['tier', 'coverageStart'], payroll: hrIsOdd ? ['amount'] : [] },
+        highlight: { invoice: ['tier', 'amount'], hr: changed ? ['tier', 'coverageStart'] : ['tier'], payroll: hrIsOdd ? ['amount'] : [] },
       });
       return;
     }
@@ -338,7 +349,7 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
     const reason = explainRate(person, plan, x.e, main.amount, share);
     const renewal = monthOf(s.planYearStart);
     drafts.push({
-      ...base, type: 'rate_error', amount: Math.abs(diff), direction: diff > 0 ? 'overbilled' : 'underbilled', recurring: true,
+      ...base, type: 'rate_error', expected: { file: 'invoice', amount: target }, amount: Math.abs(diff), direction: diff > 0 ? 'overbilled' : 'underbilled', recurring: true,
       duration: reason.sinceRenewal ? { months: monthsBetween(renewal > monthOf(x.w.start) ? renewal : monthOf(x.w.start), month) + 1, since: renewal > monthOf(x.w.start) ? renewal : monthOf(x.w.start), basis: 'last renewal' } : { months: 1, since: null, basis: 'earlier invoices are not in these files' },
       invoiceRows: [main.row], owner: 'insurer', ownerReason: 'The charge does not match the rate sheet.',
       why: `Billed ${usd(main.amount)}; the rate sheet gives ${usd(target)}.${reason.text ? ` ${reason.text}` : ''}`,
@@ -470,10 +481,11 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
       const recent = monthsBetween(monthOf(found!.w.start), month) <= 6;
       const amount = each === null ? 0 : cents(each * fullChecks);
       drafts.push({
-        ...base, type: 'deduction_missing', amount, direction: 'uncollected', recurring: true,
+        ...base, type: 'deduction_missing', amount, ...(each === null ? {} : { expected: { file: 'payroll' as const, amount } }), direction: 'uncollected', recurring: true,
         duration: recent ? { months: monthsBetween(monthOf(found!.w.start), month) + 1, since: monthOf(found!.w.start), basis: 'coverage start in HR' } : unknown,
         owner: 'payroll', ownerReason: 'HR shows them enrolled, so payroll needs to start the deduction.',
-        why: `Enrolled in ${L.toLowerCase()} (${tierName(found!.e.tier)}) but nothing was taken from pay${pay.length ? '' : '; they are not in the payroll file at all'}. Their share is ${usd(amount)} for ${prettyMonth(month)}.`,
+        why: `Enrolled (${tierName(found!.e.tier)}), but nothing was taken from pay${pay.length ? '' : '. They are not in the payroll file at all'}.`,
+        detail: `${L}: their share is ${usd(amount)} for ${prettyMonth(month)}.`,
         line: `${L}, ${tierName(found!.e.tier)}: no deduction in ${prettyMonth(month)}. Expected ${each === null ? 'the employee share' : `${usd(each)} per paycheck`}${recent ? ` from ${prettyDate(found!.w.start)}` : ''}. Please add it, and agree any catch-up with the employee first.`,
         highlight: { hr: ['tier', 'coverageStart'], payroll: [] },
       });
@@ -507,7 +519,7 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
       if (!cause && oldEach !== null && near(avg, oldEach)) cause = "That is last plan year's amount.";
     }
     drafts.push({
-      ...base, type: 'deduction_wrong', amount: Math.abs(diff), direction: diff < 0 ? 'uncollected' : 'overcollected', recurring: true, duration: unknown,
+      ...base, type: 'deduction_wrong', expected: { file: 'payroll', amount: due }, amount: Math.abs(diff), direction: diff < 0 ? 'uncollected' : 'overcollected', recurring: true, duration: unknown,
       owner: 'payroll', ownerReason: 'The HR enrollment and rate sheet give a different amount.',
       why: `Payroll took ${usd(taken)} for ${L.toLowerCase()}; ${tierName(found!.e.tier)} should be ${usd(due)}.${cause ? ` ${cause}` : ''}`,
       line: `${L}, ${tierName(found!.e.tier)}: ${usd(taken)} deducted in ${prettyMonth(month)}; it should be ${usd(due)} (${usd(each)} per paycheck).${cause ? ` ${cause}` : ''} Please correct it${diff > 0 ? ' and refund the difference if you agree' : ''}.`,
@@ -541,9 +553,10 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
         const since = addMonths(monthOf(ends), 1);
         drafts.push({
           type: 'dependent_over_age', person, sub: subs[0] ?? null, pay: pay[0] ?? null, benefit: b, amount, direction: amount ? 'overbilled' : 'none', recurring: true,
-          duration: { months: monthsBetween(since, month) + 1, since, basis: `when they passed ${limit}` },
+          duration: { months: monthsBetween(since, month) + 1, since, basis: 'end of cover at the age limit' },
           owner: 'hr', ownerReason: 'HR has to confirm the dependent\'s status before anyone ends their cover.',
-          why: `${display(d.name)} turned ${limit} on ${prettyDate(turned)}. The plan's cover for children ended ${prettyDate(ends)}.${amount ? '' : ' The premium stays the same because the rest of the family keeps the tier, but claims could be refused.'}`,
+          why: `${display(d.name)} turned ${limit} on ${prettyDate(turned)}. The plan's cover for children ended ${prettyDate(ends)}, so claims could be refused.`,
+          detail: `${label(b)}: ${amount ? `${usd(amount)} a month for them` : 'no change in premium, because the rest of the family keeps the tier'}.`,
           line: `${label(b)}: ${display(d.name)} (child) turned ${limit} on ${prettyDate(turned)}. The plan covers children until ${prettyDate(ends)}.`,
           invoiceRows: subs.flatMap((x) => x.lines.filter((l) => l.benefit === b && l.month === month).map((l) => l.row)), hrRows: [found.e.row, d.row], payRows: [],
           highlight: { hr: ['dob', 'relationship'], invoice: ['tier'] }, extraKey: display(d.name), who: display(d.name),
@@ -564,7 +577,8 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
         drafts.push({
           type: 'billed_not_enrolled', person: null, sub, pay: null, benefit: b, amount, direction: 'overbilled', recurring: true, duration: unknown,
           owner: 'hr', ownerReason: 'Nobody in the HR file fits this name, so HR should say who it is before the insurer is asked for a credit.',
-          why: `The insurer billed ${usd(amount)} for ${label(b).toLowerCase()}, but nobody in the HR file matches this name.`,
+          why: 'Nobody in the HR file matches this name.',
+          detail: `${label(b)}: billed ${usd(amount)} for ${prettyMonth(month)}.`,
           line: `${label(b)}: billed ${usd(amount)} for ${prettyMonth(month)}.`,
           invoiceRows: lines.map((l) => l.row), hrRows: [], payRows: [], highlight: { invoice: ['name', 'amount'] },
         });
@@ -616,16 +630,21 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
       ...ds.filter((d) => d.sub && d.invoiceRows.length).map((d) => bills.links.get(d.sub!.key)?.info),
       ...ds.filter((d) => d.pay && d.payRows.length).map((d) => pays.links.get(d.pay!.key)?.info),
     ].filter((i): i is MatchInfo => !!i);
-    if (!infos.length) return { score: 100, level: 'certain', reasons: ['Only one file has this person, so no match was needed'] };
+    if (!infos.length)
+      return ds[0].person
+        ? { score: 100, level: 'certain', reasons: ['Taken from the HR record; no other file has a name close to this one for these plans'] }
+        : { score: 0, level: 'no match', reasons: [`Nobody in the HR file scored ${s.reviewMatch} or more against this name`] };
     return infos.sort((a, b) => a.score - b.score)[0];
   }
 
   function evidence(ds: Draft[]): Evidence[] {
     const pick = (f: FileKind, get: (d: Draft) => number[]) => {
-      const rows = [...new Set(ds.flatMap(get))].sort((a, b) => a - b);
+      const seen = new Map<number, Benefit>();
+      for (const d of ds) for (const r of get(d)) if (!seen.has(r)) seen.set(r, d.benefit);
+      const rows = [...seen].sort((a, b) => a[0] - b[0]).map(([row, benefit]) => ({ file: f, row, benefit }));
       const highlight = [...new Set(ds.flatMap((d) => d.highlight[f] ?? []))];
       const absent = { invoice: 'No line on this invoice', hr: 'Nobody in the HR file fits this name', payroll: ds[0].pay ? 'No deduction for this plan' : 'Not in the payroll file' }[f];
-      return { file: f, rows: refs(f, rows), highlight, ...(rows.length ? {} : { absent }) };
+      return { file: f, rows, highlight, ...(rows.length ? {} : { absent }) };
     };
     return [pick('invoice', (d) => d.invoiceRows), pick('hr', (d) => d.hrRows), pick('payroll', (d) => d.payRows)];
   }
@@ -665,9 +684,9 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
     const lines = [intro[d.type], ...ds.map((x) => (ds.length > 1 ? `- ${x.line}` : x.line))];
     return {
       id: key, type: d.type, personKey: d.person?.key ?? d.sub?.key ?? d.pay?.key ?? '', person: name,
-      benefits: [...new Set(ds.map((x) => x.benefit))], title: title[d.type], why: ds.map((x) => x.why).join('\n'),
+      benefits: [...new Set(ds.map((x) => x.benefit))], title: title[d.type], why: [...new Set(ds.map((x) => x.why)), ...ds.flatMap((x) => x.detail ?? [])].join('\n'),
       amount, direction: amount === 0 && d.type === 'dependent_over_age' ? 'none' : d.direction, recurring: d.recurring, duration: { ...duration, months }, toDate: cents(amount * months),
-      owner: d.owner, ownerReason: d.ownerReason, match: matchFor(ds), evidence: evidence(ds),
+      owner: d.owner, ownerReason: d.ownerReason, match: matchFor(ds), evidence: evidence(ds), expected: ds.flatMap((x) => (x.expected ? [{ benefit: x.benefit, ...x.expected }] : [])),
       message: { to: d.owner, subject: `${title[d.type]} (${prettyMonth(month)})`, body: wrap(d.owner, s, lines) },
     };
   }
@@ -683,7 +702,7 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
       id: `rate_error|plan:${plan.id}`, type: 'rate_error', personKey: `plan:${plan.id}`, person: `${ds.length} people`, people: names, benefits: [plan.id], title,
       why: `All ${ds.length} of these charges match last plan year's rate sheet, not the one from ${prettyDate(s.planYearStart)}.`,
       amount, direction: signed >= 0 ? 'overbilled' : 'underbilled', recurring: true, duration: { months, since, basis: 'last renewal' }, toDate: cents(sum(ds.map((d) => (d.direction === 'overbilled' ? 1 : -1) * d.amount * d.duration.months)) * (signed >= 0 ? 1 : -1)),
-      owner: 'insurer', ownerReason: 'The insurer has not loaded the new rates.', match: matchFor(ds), evidence: evidence(ds),
+      owner: 'insurer', ownerReason: 'The insurer has not loaded the new rates.', match: matchFor(ds), evidence: evidence(ds), expected: ds.flatMap((x) => (x.expected ? [{ benefit: x.benefit, ...x.expected }] : [])),
       message: {
         to: 'insurer', subject: `${title} (${prettyMonth(month)})`,
         body: wrap('insurer', s, [
@@ -775,6 +794,21 @@ export function runCheck(files: Record<FileKind, FileInput>, given: Settings, de
       } else if (people) notChecked.push(`No rate sheet for ${plan.label.toLowerCase()}, and prices vary too much to infer one. Premium amounts were not checked.`);
     }
   }
+}
+
+/** The same reason on three plans is one thing to know, not three. */
+function mergeCleared(items: Cleared[]): Cleared[] {
+  const out = new Map<string, Cleared & { plans: string[] }>();
+  for (const c of items) {
+    const key = [c.kind, c.person, c.what.replace(/\$[\d,.]+/g, ''), c.why.replace(/\$[\d,.]+/g, '')].join('|').replace(/\b(medical|dental|vision)\b/gi, '');
+    const seen = out.get(key);
+    if (!seen) out.set(key, { ...c, evidence: [...c.evidence], plans: [] });
+    else {
+      seen.plans.push(c.what);
+      for (const e of c.evidence) if (!seen.evidence.some((x) => x.file === e.file && x.row === e.row)) seen.evidence.push(e);
+    }
+  }
+  return [...out.values()].map(({ plans, ...c }) => (plans.length ? { ...c, what: `${c.what} (and ${plans.length} more ${plans.length === 1 ? 'plan' : 'plans'})` } : c));
 }
 
 const tierName = (t: Tier | null) => (t ? TIER_LABEL[t] : 'tier not given');

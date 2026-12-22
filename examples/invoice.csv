@@ -1,0 +1,108 @@
+Insured Name,Cert No.,Date of Birth,Plan Name,Tier,Cov Month,Adj Reason,Billed Amount
+Andrew Anderson,W267930002,7/1/74,MED-PPO,Employee + Spouse,10/01/2026,,1622.64
+Andrew Anderson,W267930002,7/1/74,VIS,Employee + Spouse,10/01/2026,,12.73
+Neha Banerjee,W801447356,10/28/85,MED-PPO,Family,10/01/2026,,1686.73
+Neha Banerjee,W801447356,10/28/85,DEN-PPO,Family,10/01/2026,,139.71
+Neha Banerjee,W801447356,10/28/85,VIS,Family,10/01/2026,,17.88
+Theodore Chen,W208441778,10/21/68,MED-PPO,Employee Only,10/01/2026,,988.59
+Theodore Chen,W208441778,10/21/68,DEN-PPO,Employee Only,10/01/2026,,47.36
+Theodore Chen,W208441778,10/21/68,VIS,Employee Only,10/01/2026,,6.06
+Diallo Vikram,W391874881,6/27/85,MED-PPO,Employee Only,10/01/2026,,518.43
+Diallo Vikram,W391874881,6/27/85,DEN-PPO,Employee Only,10/01/2026,,47.36
+Diallo Vikram,W391874881,6/27/85,VIS,Employee Only,10/01/2026,,6.06
+Timothy Dubois,W867998818,10/9/00,MED-PPO,Employee + Spouse,09/01/2026,Tier Change,405.66
+Timothy Dubois,W867998818,10/9/00,DEN-PPO,Employee + Spouse,09/01/2026,Tier Change,52.10
+Timothy Dubois,W867998818,10/9/00,MED-PPO,Employee + Spouse,10/01/2026,,812.94
+Timothy Dubois,W867998818,10/9/00,DEN-PPO,Employee + Spouse,10/01/2026,,99.46
+Mohammed Gupta,W323583638,6/3/71,MED-PPO,Employee + Child(ren),10/01/2026,,1486.74
+Mohammed Gupta,W323583638,6/3/71,DEN-PPO,Employee + Child(ren),10/01/2026,,87.62
+Mohammed Gupta,W323583638,6/3/71,VIS,Employee + Child(ren),10/01/2026,,11.21
+Robert Gupta,W184151816,9/28/88,MED-PPO,Employee Only,10/01/2026,,502.21
+Robert Gupta,W184151816,9/28/88,VIS,Employee Only,10/01/2026,,6.06
+Robert Hdadad,W614381878,1/9/89,MED-PPO,Employee Only,10/01/2026,,498.96
+Robert Hdadad,W614381878,1/9/89,DEN-PPO,Employee Only,10/01/2026,,47.36
+Robert Hdadad,W614381878,1/9/89,VIS,Employee Only,10/01/2026,,6.06
+Margaret Harris,W927457126,6/22/79,MED-PPO,Employee + Child(ren),10/01/2026,,918.82
+Margaret Harris,W927457126,6/22/79,DEN-PPO,Employee + Child(ren),10/01/2026,,87.62
+Margaret Harris,W927457126,6/22/79,VIS,Employee + Child(ren),10/01/2026,,11.21
+Arjun Hernandez,W592753468,5/17/88,MED-PPO,Employee Only,10/01/2026,,502.21
+Arjun Hernandez,W592753468,5/17/88,DEN-PPO,Employee Only,10/01/2026,,47.36
+Arjun Hernandez,W592753468,5/17/88,VIS,Employee Only,10/01/2026,,6.06
+Oluwaseun Hernandez,W171348635,9/20/83,MED-PPO,Employee Only,10/01/2026,,537.50
+Oluwaseun Hernandez,W171348635,9/20/83,DEN-PPO,Employee Only,10/01/2026,,47.36
+Oluwaseun Hernandez,W171348635,9/20/83,VIS,Employee Only,10/01/2026,,6.06
+Soren Hollingsworth,W197294651,7/7/71,MED-PPO,Employee Only,10/01/2026,,866.08
+Soren Hollingsworth,W197294651,7/7/71,DEN-PPO,Employee Only,10/01/2026,,47.36
+Yusuf Hollingsworth,W457458451,9/19/91,MED-PPO,Employee Only,10/01/2026,,492.47
+Yusuf Hollingsworth,W457458451,9/19/91,DEN-PPO,Employee Only,10/01/2026,,47.36
+Yusuf Hollingsworth,W457458451,9/19/91,VIS,Employee Only,10/01/2026,,6.06
+Xiaoming Iyer,W659109914,7/9/89,MED-PPO,Employee + Child(ren),10/01/2026,,1119.62
+Xiaoming Iyer,W659109914,7/9/89,DEN-PPO,Employee + Child(ren),10/01/2026,,87.62
+Xiaoming Iyer,W659109914,7/9/89,VIS,Employee + Child(ren),10/01/2026,,11.21
+Meera Johnson,W605677213,11/24/85,DEN-PPO,Employee + Spouse,10/01/2026,,99.46
+Meera Johnson,W605677213,11/24/85,VIS,Employee + Spouse,10/01/2026,,12.73
+Lukasz Kim,W710621666,12/15/69,MED-PPO,Employee Only,09/01/2026,Retro Add,946.40
+Lukasz Kim,W710621666,12/15/69,DEN-PPO,Employee Only,09/01/2026,Retro Add,47.36
+Lukasz Kim,W710621666,12/15/69,VIS,Employee Only,09/01/2026,Retro Add,6.06
+Lukasz Kim,W710621666,12/15/69,MED-PPO,Employee Only,10/01/2026,,946.40
+Lukasz Kim,W710621666,12/15/69,DEN-PPO,Employee Only,10/01/2026,,47.36
+Lukasz Kim,W710621666,12/15/69,VIS,Employee Only,10/01/2026,,6.06
+Jacqueline Kowalski,W470120939,11/28/86,MED-PPO,Employee Only,10/01/2026,,511.94
+Jacqueline Kowalski,W470120939,11/28/86,DEN-PPO,Employee Only,10/01/2026,,47.36
+Jacqueline Kowalski,W470120939,11/28/86,VIS,Employee Only,10/01/2026,,6.06
+Hannah Krishnan,W154726611,6/8/01,MED-PPO,Employee Only,09/01/2026,Retro Credit,-405.66
+Hannah Krishnan,W154726611,6/8/01,MED-PPO,Employee Only,10/01/2026,,405.66
+Hannah Krishnan,W154726611,6/8/01,DEN-PPO,Employee Only,10/01/2026,,47.36
+Ananya Lefevre,W389052483,12/21/96,DEN-PPO,Employee Only,10/01/2026,,47.36
+Ananya Lefevre,W389052483,12/21/96,VIS,Employee Only,10/01/2026,,6.06
+Abgiail Lefevre,W405658683,6/10/83,MED-PPO,Employee Only,10/01/2026,,537.50
+Abgiail Lefevre,W405658683,6/10/83,DEN-PPO,Employee Only,10/01/2026,,47.36
+Abgiail Lefevre,W405658683,6/10/83,VIS,Employee Only,10/01/2026,,6.06
+Thao Li,W495669833,8/2/94,MED-PPO,Employee Only,10/01/2026,,470.16
+Thao Li,W495669833,8/2/94,VIS,Employee Only,10/01/2026,,6.06
+Ekaterina Li,W119285883,6/17/64,MED-PPO,Family,10/01/2026,,2911.82
+Ekaterina Li,W119285883,6/17/64,DEN-PPO,Family,10/01/2026,,139.71
+Ekaterina Li,W119285883,6/17/64,VIS,Family,10/01/2026,,17.88
+Ingrid Lindstrom,W768363762,9/11/69,MED-PPO,Employee + Spouse,10/01/2026,,1892.80
+Ingrid Lindstrom,W768363762,9/11/69,DEN-PPO,Employee + Spouse,10/01/2026,,99.46
+Ingrid Lindstrom,W768363762,9/11/69,VIS,Employee + Spouse,10/01/2026,,12.73
+Kenji Lindstrom,W514357649,7/11/02,MED-PPO,Employee + Spouse,10/01/2026,,812.94
+Steve Lopez,W811644136,3/24/76,MED-PPO,Employee Only,10/01/2026,,692.06
+Steve Lopez,W811644136,3/24/76,VIS,Employee Only,10/01/2026,,6.06
+Deborah Martinez,W779968283,7/3/76,DEN-PPO,Employee Only,10/01/2026,,47.36
+Deborah Martinez,W779968283,7/3/76,VIS,Employee Only,10/01/2026,,6.06
+Gregory Montgomery,W636550466,2/5/00,MED-PPO,Employee Only,10/01/2026,,407.28
+Gregory Montgomery,W636550466,2/5/00,DEN-PPO,Employee Only,10/01/2026,,47.36
+Gregory Montgomery,W636550466,2/5/00,VIS,Employee Only,10/01/2026,,6.06
+Abigail Moore,W451493209,10/3/03,VIS,Employee Only,10/01/2026,,6.06
+Abigail Moore,W451493209,10/3/03,MED-PPO,Employee Only,10/01/2026,,405.66
+Abigail Moore,W451493209,10/3/03,DEN-PPO,Employee Only,10/01/2026,,47.36
+Abigail Moore,W451493209,10/3/03,VIS,Employee Only,10/01/2026,,6.06
+Naomi Nowak,W698885207,2/11/90,DEN-PPO,Employee + Child(ren),10/01/2026,,87.62
+Naomi Nowak,W698885207,2/11/90,VIS,Employee + Child(ren),10/01/2026,,11.21
+Aaron Nowak,W453702654,12/18/81,MED-PPO,Employee Only,10/01/2026,,566.71
+Aaron Nowak,W453702654,12/18/81,DEN-PPO,Employee Only,10/01/2026,,47.36
+Priya Rahman,W835393050,5/5/78,MED-PPO,Employee Only,10/01/2026,,946.40
+Priya Rahman,W835393050,5/5/78,DEN-PPO,Employee Only,10/01/2026,,47.36
+Nicholas Smith,W182775571,12/10/65,MED-PPO,Employee Only,10/01/2026,,1100.96
+Nicholas Smith,W182775571,12/10/65,DEN-PPO,Employee Only,10/01/2026,,47.36
+Nicholas Smith,W182775571,12/10/65,VIS,Employee Only,10/01/2026,,6.06
+Joseph Taylor,W567203686,11/6/91,MED-PPO,Employee + Spouse,10/01/2026,,952.89
+Joseph Taylor,W567203686,11/6/91,DEN-PPO,Employee + Spouse,10/01/2026,,99.46
+Thao Taylor,W635673592,7/7/74,DEN-PPO,Family,10/01/2026,,139.71
+Thao Taylor,W635673592,7/7/74,VIS,Family,10/01/2026,,17.88
+Linh Tran,W694680498,7/4/69,MED-PPO,Employee Only,10/01/2026,,946.40
+Linh Tran,W694680498,7/4/69,DEN-PPO,Employee Only,10/01/2026,,47.36
+Linh Tran,W694680498,7/4/69,VIS,Employee Only,10/01/2026,,6.06
+Bjorn White,W638374634,6/4/77,MED-PPO,Employee + Spouse,10/01/2026,,1455.10
+Bjorn White,W638374634,6/4/77,DEN-PPO,Employee + Spouse,10/01/2026,,99.46
+Bjorn White,W638374634,6/4/77,VIS,Employee + Spouse,10/01/2026,,12.73
+Ethan Wilson,W760412220,1/14/72,MED-PPO,Family,10/01/2026,,2044.12
+Ethan Wilson,W760412220,1/14/72,DEN-PPO,Family,10/01/2026,,139.71
+Ethan Wilson,W760412220,1/14/72,VIS,Family,10/01/2026,,17.88
+Siddharth Yamamoto,W620050704,4/22/72,MED-PPO,Family,10/01/2026,,2481.02
+Siddharth Yamamoto,W620050704,4/22/72,DEN-PPO,Family,10/01/2026,,139.71
+Siddharth Yamamoto,W620050704,4/22/72,VIS,Family,10/01/2026,,17.88
+Zainab de la Cruz,W825798236,1/19/92,MED-PPO,Employee + Child(ren),09/01/2026,Retro Credit,-796.31
+Zainab de la Cruz,W825798236,1/19/92,DEN-PPO,Employee + Child(ren),09/01/2026,Retro Credit,-87.62
+Total,,,,,,,35956.22

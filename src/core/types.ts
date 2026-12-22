@@ -22,6 +22,7 @@ export interface FileInput {
 export interface RowRef {
   file: FileKind;
   row: number; // index into table.rows
+  benefit?: Benefit;
 }
 
 export interface PlanSettings {
@@ -106,7 +107,7 @@ export type Direction =
 export interface MatchInfo {
   /** 0-100 */
   score: number;
-  level: 'certain' | 'strong' | 'confirmed by you';
+  level: 'certain' | 'strong' | 'confirmed by you' | 'no match';
   reasons: string[];
 }
 
@@ -150,6 +151,8 @@ export interface Finding {
   ownerReason: string;
   match: MatchInfo;
   evidence: Evidence[];
+  /** What the amount should be, by plan, when the rate sheet gives it. */
+  expected: { benefit: Benefit; file: 'invoice' | 'payroll'; amount: number }[];
   message: { to: Owner; subject: string; body: string };
 }
 

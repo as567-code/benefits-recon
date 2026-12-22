@@ -1,5 +1,8 @@
 import type { Settings } from './types.ts';
 
+/** Settings are plain JSON. structuredClone is missing in some places this runs, such as an n8n Code node. */
+export const clone = <T>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
+
 /**
  * Federal default age curve, used when a state has not set its own.
  * Source: CMS, "State Specific Age Curve Variations", default premium ratio column.
